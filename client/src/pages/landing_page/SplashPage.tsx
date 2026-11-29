@@ -18,10 +18,10 @@ import InstallAppButton from '../../components/InstallButton';
 /* Put your images in /public/images and update these paths. Missing files show a placeholder. */
 const IMAGES = {
   bg: '/images/community.jpg', // used behind the hero (faint) and the "Have an idea" section
-  heroMain: '/images/hero-team.jpg',
-  heroTop: '/images/hero-laptop.jpg',
-  heroBottom: '/images/hero-students.jpg',
-  pains: '/images/building-alone.jpg',
+  heroMain: '/images/optimized/hero-team.webp',
+  heroTop: '/images/optimized/hero-students.webp',
+  heroBottom: '/images/optimized/hero-laptop.webp',
+  pains: '/images/optimized/building-alone.webp',
 };
 
 

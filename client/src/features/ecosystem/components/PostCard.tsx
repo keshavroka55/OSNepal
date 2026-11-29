@@ -7,10 +7,17 @@ import { useRequireAuth } from '../hooks/useRequireAuth';
 import { relativeTime } from '../relativeTime';
 import type { Post, PostType } from '../types';
 import { VoteButton } from './VoteButton';
+import { getSpaceIcon } from '../spaceIcons';
+
 
 const TYPE_LABEL: Record<PostType, string> = {
   IDEA: 'Idea', FEEDBACK: 'Feedback', DISCUSSION: 'Discussion', QUESTION: 'Question', SHOWCASE: 'Showcase', LINK: 'Link',
 };
+
+function SpaceGlyph({ icon, className }: { icon?: string | null; className?: string }) {
+  const Icon = getSpaceIcon(icon);
+  return <Icon className={className} aria-hidden />;
+}
 
 // Markdown to a short plain-text preview for the feed.
 const preview = (markdown: string) =>
@@ -50,6 +57,7 @@ export function PostCard({ post, showSpace = true, onReport }: PostCardProps) {
   const snippet = preview(post.body);
   const authorName = post.author.username ? `@${post.author.username}` : post.author.name;
 
+
   return (
     <article className="flex gap-2 border-b border-border px-1 py-3 sm:gap-3">
       <VoteButton
@@ -63,8 +71,9 @@ export function PostCard({ post, showSpace = true, onReport }: PostCardProps) {
       <div className="min-w-0 flex-1">
         <p className="flex flex-wrap items-center gap-x-2 text-xs text-text-muted">
           {showSpace && (
-            <Link to={`/ecosystem/s/${post.space.slug}`} className="font-medium text-text hover:underline">
-              {post.space.icon} {post.space.name}
+            <Link to={`/ecosystem/s/${post.space.slug}`} className="inline-flex items-center gap-1 font-medium hover:underline">
+              <SpaceGlyph icon={post.space.icon} className="size-3.5" />
+              {post.space.name}
             </Link>
           )}
           <span>{TYPE_LABEL[post.type]}</span>

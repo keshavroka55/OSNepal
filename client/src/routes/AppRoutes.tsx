@@ -50,7 +50,6 @@ const SpacePage = page(() => import('../pages/ecosystem/SpacePage'));
 const PostPage = page(() => import('../pages/ecosystem/PostPage'));
 const NewPostPage = page(() => import('../pages/ecosystem/NewPostPage'));
 
-// Old MakeSuperAI-era links keep working.
 const LEGACY_REDIRECTS: Record<string, string> = {
   '/products': '/discover',
   '/submit': '/create',

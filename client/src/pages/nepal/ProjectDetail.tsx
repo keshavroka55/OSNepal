@@ -73,7 +73,6 @@ export default function ProjectDetail() {
               <TypeBadge type={project.type} /><StageBadge stage={project.stage} />
               {project.investorBacked && <InvestorMark />}
             </div>
-            <h1 className="break-words text-2xl font-bold">{project.name}</h1>
             <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-text-muted">
               <Link to={`/u/${project.founder.username ?? project.founder.id}`} className="flex items-center gap-2 hover:text-text"><UserAvatar user={project.founder} size="xs" />{project.founder.name}{project.founder.verified && <VerifiedTick />}</Link>
               <span>{project.category?.name}</span>

@@ -11,6 +11,18 @@
 @import '@fontsource-variable/inter';
 @import '@fontsource-variable/jetbrains-mono';
 
+
+/* Arial scaled to match Inter's proportions, so the text
+   barely moves when Inter finishes downloading. */
+@font-face {
+  font-family: 'Inter Fallback';
+  src: local('Arial');
+  size-adjust: 107.4%;
+  ascent-override: 90.2%;
+  descent-override: 22.48%;
+  line-gap-override: 0%;
+}
+
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
@@ -97,7 +109,7 @@
   --color-input-background: var(--surface);
 
   /* Fonts are self-hosted through @fontsource, with system fallbacks. */
-  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-sans: 'Inter Variable', 'Inter Fallback', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-mono: 'JetBrains Mono Variable', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
 
   /* Radius scale: 6 / 8 / 12 only. Larger legacy sizes collapse to 12. */
@@ -122,6 +134,7 @@
     color-scheme: light;
     -webkit-text-size-adjust: 100%;
   }
+
   html.dark {
     color-scheme: dark;
   }
@@ -135,7 +148,10 @@
     -moz-osx-font-smoothing: grayscale;
   }
 
-  h1, h2, h3, h4 {
+  h1,
+  h2,
+  h3,
+  h4 {
     letter-spacing: -0.015em;
     text-wrap: balance;
   }
@@ -152,6 +168,7 @@
 }
 
 @layer utilities {
+
   /* Votes, ranks and counts use mono digits that don't jitter when they change. */
   .tabular {
     font-family: var(--font-mono);
@@ -162,7 +179,10 @@
 /* Motion only communicates state (vote, tab, dialog), and users who ask for
    less motion get none. */
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
+
+  *,
+  *::before,
+  *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;

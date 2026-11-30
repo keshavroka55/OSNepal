@@ -13,11 +13,12 @@ import { useAsync } from '../../hooks/useAsync';
 import { TYPES, TYPE_META } from '../../features/nepal/meta';
 import SectionDivider from '../../components/SectionDivider';
 import InstallAppButton from '../../components/InstallButton';
+import { Card } from '../../components/nepal/ui';
 
 
 /* Put your images in /public/images and update these paths. Missing files show a placeholder. */
 const IMAGES = {
-  bg: '/images/community.jpg', // used behind the hero (faint) and the "Have an idea" section
+  bg: '/images/community.webp',
   heroMain: '/images/optimized/hero-team.webp',
   heroTop: '/images/optimized/hero-students.webp',
   heroBottom: '/images/optimized/hero-laptop.webp',
@@ -299,20 +300,36 @@ export default function SplashPage() {
       </section>
 
       {/* TRENDING */}
-      {top.data && top.data.data.length > 0 && (
+      {(top.loading || (top.data && top.data.data.length > 0)) && (
         <section className="mx-auto max-w-6xl px-6 pb-16">
           <Reveal>
             <div className="mb-6 flex items-end justify-between">
-              <h2 className="flex items-center gap-2 text-2xl font-bold"><Trophy className="size-5 text-amber-500" aria-hidden />Trending now</h2>
-              <Link to="/leaderboard" className="text-sm font-medium text-primary hover:underline">Full leaderboard</Link>
+              <h2 className="flex items-center gap-2 text-2xl font-bold">
+                <Trophy className="size-5 text-amber-500" aria-hidden />
+                Trending now
+              </h2>
+
+              <Link
+                to="/leaderboard"
+                className="text-sm font-medium text-primary hover:underline"
+              >
+                Full leaderboard
+              </Link>
             </div>
           </Reveal>
+
           <div className="grid gap-4 md:grid-cols-3">
-            {top.data.data.map((p, i) => (
-              <Reveal key={p.id} delay={i * 120} className="relative">
-                <ProjectCard project={p} />
-              </Reveal>
-            ))}
+            {top.loading ? (
+              Array.from({ length: 3 }).map((_, i) => (
+                <ProjectCardSkeleton key={i} />
+              ))
+            ) : (
+              top.data?.data.map((p, i) => (
+                <Reveal key={p.id} delay={i * 120} className="relative">
+                  <ProjectCard project={p} />
+                </Reveal>
+              ))
+            )}
           </div>
         </section>
       )}
@@ -341,7 +358,7 @@ export default function SplashPage() {
                 <Link to="/register" className="group inline-flex h-12 items-center gap-2 rounded-md bg-white px-6 font-medium text-primary transition hover:bg-white/90 hover:shadow-lg dark:text-black">
                   Create your account <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
                 </Link>
-                
+
                 {/* Mobile only */}
                 <div className="mt-6 md:hidden">
                   <InstallAppButton />
@@ -486,6 +503,8 @@ function NoticedMock() {
       </ul>
     </div>
   );
+
+
 }
 
 /* ---------- helpers ---------- */
@@ -582,5 +601,34 @@ function Reveal({ children, delay = 0, className = '' }: { children: ReactNode; 
     >
       {children}
     </div>
+  );
+}
+
+function ProjectCardSkeleton() {
+  return (
+    <Card className="flex min-h-[200px] flex-col gap-3 p-4">
+      {/* Project logo and title */}
+      <div className="flex items-start gap-3">
+        <div className="size-12 shrink-0 animate-pulse rounded-lg bg-surface-raised" />
+
+        <div className="min-w-0 flex-1 space-y-2">
+          <div className="h-4 w-2/3 animate-pulse rounded bg-surface-raised" />
+          <div className="h-3 w-full animate-pulse rounded bg-surface-raised" />
+          <div className="h-3 w-3/4 animate-pulse rounded bg-surface-raised" />
+        </div>
+      </div>
+
+      {/* Project badges */}
+      <div className="flex gap-2">
+        <div className="h-5 w-16 animate-pulse rounded bg-surface-raised" />
+        <div className="h-5 w-20 animate-pulse rounded bg-surface-raised" />
+      </div>
+
+      {/* Founder and engagement information */}
+      <div className="mt-auto flex items-center justify-between border-t border-border pt-3">
+        <div className="h-3 w-20 animate-pulse rounded bg-surface-raised" />
+        <div className="h-3 w-24 animate-pulse rounded bg-surface-raised" />
+      </div>
+    </Card>
   );
 }

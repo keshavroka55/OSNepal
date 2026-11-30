@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react';
 import { Navigate, Route, Routes, useParams } from 'react-router-dom';
 import NotFoundPage from '../pages/NotFoundPage';
+import SplashPage from '../pages/landing_page/SplashPage';
 import { useAuth } from '../contexts/AuthContext';
 import DashboardSidebar from '../components/DashboardSidebar';
 
@@ -9,7 +10,6 @@ const page = (loader: () => Promise<{ default: React.ComponentType<any> }>) => l
 const named = <T extends string>(loader: () => Promise<Record<T, React.ComponentType<any>>>, key: T) =>
   lazy(async () => ({ default: (await loader())[key] }));
 
-const SplashPage = page(() => import('../pages/landing_page/SplashPage'));
 const AppShell = page(() => import('../components/shell/AppShell'));
 const LoginPage = page(() => import('../pages/auth/LoginPage'));
 const RegisterPage = page(() => import('../pages/auth/RegisterPage'));

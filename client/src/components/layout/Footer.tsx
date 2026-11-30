@@ -3,9 +3,6 @@ import Logo from '../../components/Logo';
 import { NepalFlag } from '../NepalFlag';
 import { ExternalLink } from 'lucide-react';
 
-
-
-
 type FooterLink = {
   label: string;
   path: string;

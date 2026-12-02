@@ -8,6 +8,7 @@ import { relativeTime } from '../relativeTime';
 import type { Post, PostType } from '../types';
 import { VoteButton } from './VoteButton';
 import { getSpaceIcon } from '../spaceIcons';
+import { ProjectLogo } from '../../../components/nepal/ui';
 
 
 const TYPE_LABEL: Record<PostType, string> = {
@@ -109,7 +110,7 @@ export function PostCard({ post, showSpace = true, onReport }: PostCardProps) {
             to={`/projects/${post.startup.slug}`}
             className="mt-2 flex items-center gap-2 rounded-md border border-border bg-surface px-2 py-1.5 text-sm hover:bg-surface-raised"
           >
-            <img src={post.startup.logo} alt="" loading="lazy" className="h-6 w-6 rounded-sm object-cover" />
+            <ProjectLogo project={post.startup} size="sm" />
             <span className="font-medium">{post.startup.name}</span>
             <span className="truncate text-text-muted">{post.startup.tagline}</span>
           </Link>

@@ -5,7 +5,7 @@ import { sanitizeMarkdown } from "../../utils/markdown.js";
 export const postInclude = (userId) => ({
   author: { select: { id: true, name: true, username: true, avatar: true, verified: true } },
   space: { select: { id: true, slug: true, name: true, icon: true } },
-  startup: { select: { id: true, name: true, slug: true, logo: true, tagline: true } },
+  startup: { select: { id: true, name: true, slug: true, logo: true, type: true, tagline: true } },
   tags: { select: { tag: { select: { name: true, slug: true } } } },
   ...(userId && {
     votes: { where: { userId }, select: { value: true } },

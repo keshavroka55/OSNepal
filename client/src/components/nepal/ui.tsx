@@ -175,13 +175,26 @@ export function Btn({ variant = 'primary', size = 'md', className, ...props }: R
   return <button {...props} className={cn('inline-flex items-center justify-center gap-2 rounded-md font-medium transition-colors disabled:pointer-events-none disabled:opacity-50', v, s, className)} />;
 }
 
+
+
 /** Chip input for skills / roles: type and press Enter or comma. */
 export function ChipInput({ value, onChange, suggestions = [], placeholder, max = 12 }: { value: string[]; onChange: (v: string[]) => void; suggestions?: string[]; placeholder?: string; max?: number }) {
-  const add = (raw: string) => {
-    const t = raw.trim();
-    if (!t || value.includes(t) || value.length >= max) return;
-    onChange([...value, t]);
+  const addMany = (items: string[]) => {
+    const next = [...value];
+    for (const raw of items) {
+      const t = raw.trim();
+      if (t && !next.includes(t) && next.length < max) next.push(t);
+    }
+    if (next.length !== value.length) onChange(next);
   };
+  const add = (raw: string) => addMany([raw]);
+
+  const splitPasted = (text: string) =>
+    text
+      .split(/\n+|\.\s+/)
+      .map((t) => t.replace(/^(?:[-•*]|\d+[.)])\s+/, '').replace(/\.$/, '').trim())
+      .filter(Boolean);
+
   return (
     <div>
       <div className="flex flex-wrap items-center gap-1.5 rounded-md border border-border bg-surface p-2 focus-within:border-primary">
@@ -199,7 +212,15 @@ export function ChipInput({ value, onChange, suggestions = [], placeholder, max 
             if (e.key === 'Backspace' && !e.currentTarget.value && value.length) onChange(value.slice(0, -1));
           }}
           onBlur={(e) => { add(e.currentTarget.value); e.currentTarget.value = ''; }}
+
+          onPaste={(e) => {
+            const parts = splitPasted(e.clipboardData.getData('text'));
+            if (parts.length < 2) return; // a single item pastes normally
+            e.preventDefault();
+            addMany(parts);
+          }}
         />
+
       </div>
       {suggestions.length > 0 && (
         <div className="mt-2 flex flex-wrap gap-1.5">

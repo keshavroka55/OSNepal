@@ -1,3 +1,7 @@
+import type { ProjectType } from '../nepal/types';
+
+
+
 export type PostType = 'IDEA' | 'FEEDBACK' | 'DISCUSSION' | 'QUESTION' | 'SHOWCASE' | 'LINK';
 export type PostStatus = 'PUBLISHED' | 'REMOVED' | 'LOCKED';
 export type SortKey = 'hot' | 'new' | 'top';
@@ -34,7 +38,8 @@ export interface StartupLite {
   id: string;
   name: string;
   slug: string;
-  logo: string;
+  logo: string | null;
+  type: ProjectType;
   tagline: string;
 }
 

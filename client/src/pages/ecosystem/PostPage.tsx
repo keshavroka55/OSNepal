@@ -15,6 +15,7 @@ import { useRequireAuth } from '../../features/ecosystem/hooks/useRequireAuth';
 import { useVote } from '../../features/ecosystem/hooks/useVote';
 import { relativeTime } from '../../features/ecosystem/relativeTime';
 import type { Post, Space } from '../../features/ecosystem/types';
+import { ProjectLogo } from '../../components/nepal/ui';
 import NotFoundPage from '../NotFoundPage';
 
 function PostBody({ post, space, onChange }: { post: Post; space: Space | null; onChange: (p: Post) => void }) {
@@ -78,8 +79,10 @@ function PostBody({ post, space, onChange }: { post: Post; space: Space | null; 
 
           {post.startup && (
             <Link to={`/products/${post.startup.slug}`} className="mt-4 flex items-center gap-3 rounded-lg border border-border bg-surface p-3 hover:bg-surface-raised">
-              <img src={post.startup.logo} alt="" className="h-10 w-10 rounded-md object-cover" />
-              <span><span className="block font-medium">{post.startup.name}</span><span className="block text-sm text-text-muted">{post.startup.tagline}</span></span>
+              <Link to={`/projects/${post.startup.slug}`} className="mt-4 flex items-center gap-3 rounded-lg border border-border bg-surface p-3 hover:bg-surface-raised">
+                <ProjectLogo project={post.startup} size="md" />
+                <span>...</span>
+              </Link>              <span><span className="block font-medium">{post.startup.name}</span><span className="block text-sm text-text-muted">{post.startup.tagline}</span></span>
             </Link>
           )}
 

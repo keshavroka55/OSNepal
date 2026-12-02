@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Plus, X } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { SEO } from '../../components/SEO';
 import { Btn, Card, ChipInput, ErrorNote, Field, PageHeader, Spinner, areaCls, inputCls } from '../../components/nepal/ui';
@@ -11,10 +12,20 @@ import { cn } from '../../components/ui/utils';
 
 const STEPS = ['Basics', 'Problem & solution', 'Team & links'];
 
+type RoadmapStatus = 'done' | 'in-progress' | 'planned';
+type RoadmapItem = { title: string; status: RoadmapStatus };
+const ROADMAP_STATUS: { value: RoadmapStatus; label: string }[] = [
+  { value: 'done', label: 'Done' },
+  { value: 'in-progress', label: 'In progress' },
+  { value: 'planned', label: 'Planned' },
+];
+const MAX_ROADMAP = 12; // the API keeps at most 12 milestones
+
 
 // Strip protocol (and the github host) so the state only holds what the user types.
 const fromWebsiteUrl = (u?: string | null) => (u ?? '').replace(/^https?:\/\//i, '');
 const fromGithubUrl = (u?: string | null) => (u ?? '').replace(/^(https?:\/\/)?(www\.)?github\.com\/?/i, '');
+
 
 // Build the full URL for the API (or null when empty).
 const toWebsiteUrl = (v: string) => {
@@ -59,22 +70,25 @@ export default function CreateProject() {
   const [busy, setBusy] = useState(false);
   const [f, setF] = useState({
     name: '', tagline: '', description: '', type: 'STARTUP' as ProjectType, stage: 'IDEA' as ProjectStage, categoryId: '',
-    problem: '', solution: '', targetUsers: '', features: [] as string[], tags: [] as string[], lookingFor: [] as string[],
+    problem: '', solution: '', targetUsers: '', features: [] as string[], roadmap: [] as RoadmapItem[], tags: [] as string[], lookingFor: [] as string[],
     websiteUrl: '', githubUrl: '', openToFeedback: true,
   });
   const set = <K extends keyof typeof f>(k: K, v: (typeof f)[K]) => setF((s) => ({ ...s, [k]: v }));
+  const addMilestone = () => f.roadmap.length < MAX_ROADMAP && set('roadmap', [...f.roadmap, { title: '', status: 'planned' }]);
+  const updateMilestone = (i: number, patch: Partial<RoadmapItem>) => set('roadmap', f.roadmap.map((r, idx) => (idx === i ? { ...r, ...patch } : r)));
+  const removeMilestone = (i: number) => set('roadmap', f.roadmap.filter((_, idx) => idx !== i));
 
   useEffect(() => {
     const p = existing.data;
     if (!p) return;
-    setF({ name: p.name, tagline: p.tagline, description: p.description, type: p.type, stage: p.stage, categoryId: p.category.id, problem: p.problem ?? '', solution: p.solution ?? '', targetUsers: p.targetUsers ?? '', features: p.features, tags: p.tags.map((t) => t.name), lookingFor: p.lookingFor, websiteUrl: fromWebsiteUrl(p.websiteUrl), githubUrl: fromGithubUrl(p.githubUrl), openToFeedback: p.openToFeedback });
+    setF({ name: p.name, tagline: p.tagline, description: p.description, type: p.type, stage: p.stage, categoryId: p.category.id, problem: p.problem ?? '', solution: p.solution ?? '', targetUsers: p.targetUsers ?? '', features: p.features, roadmap: (p.roadmap ?? []).map((r) => ({ title: r.title, status: r.status })), tags: p.tags.map((t) => t.name), lookingFor: p.lookingFor, websiteUrl: fromWebsiteUrl(p.websiteUrl), githubUrl: fromGithubUrl(p.githubUrl), openToFeedback: p.openToFeedback });
   }, [existing.data]);
 
   if (editing && existing.loading) return <Spinner />;
   if (editing && existing.error) return <ErrorNote message={existing.error} />;
 
   const websiteOk = !f.websiteUrl.trim() || /^[\w-]+(\.[\w-]+)+(:\d+)?(\/\S*)?$/i.test(f.websiteUrl.trim());
-const githubOk = !f.githubUrl.trim() || /^[A-Za-z0-9-]+(\/[\w.-]+)?\/?$/.test(f.githubUrl.trim());
+  const githubOk = !f.githubUrl.trim() || /^[A-Za-z0-9-]+(\/[\w.-]+)?\/?$/.test(f.githubUrl.trim());
 
   const valid = [
     f.name.trim().length >= 2 && f.tagline.trim().length >= 5 && f.description.trim().length >= 20 && !!f.categoryId,
@@ -85,7 +99,7 @@ const githubOk = !f.githubUrl.trim() || /^[A-Za-z0-9-]+(\/[\w.-]+)?\/?$/.test(f.
   const submit = async () => {
     setBusy(true);
     try {
-      const body = { ...f, websiteUrl: toWebsiteUrl(f.websiteUrl), githubUrl: toGithubUrl(f.githubUrl) }; const saved = editing && existing.data ? await updateProject(existing.data.id, body) : await createProject(body);
+      const body = { ...f, roadmap: f.roadmap.map((r) => ({ ...r, title: r.title.trim() })).filter((r) => r.title), websiteUrl: toWebsiteUrl(f.websiteUrl), githubUrl: toGithubUrl(f.githubUrl) }; const saved = editing && existing.data ? await updateProject(existing.data.id, body) : await createProject(body);
       notify.success(editing ? 'Project updated' : 'Your project is live!');
       navigate(`/projects/${saved.slug}`);
     } catch (e) { notify.error(errMsg(e)); } finally { setBusy(false); }
@@ -151,14 +165,45 @@ const githubOk = !f.githubUrl.trim() || /^[A-Za-z0-9-]+(\/[\w.-]+)?\/?$/.test(f.
                 <select id="stage" className={inputCls} value={f.stage} onChange={(e) => set('stage', e.target.value as ProjectStage)}>{STAGES.map((s) => <option key={s} value={s}>{STAGE_META[s].label}</option>)}</select>
               </Field>
             </div>
-            <Field label="Tech stack / tags" hint="Press Enter after each"><ChipInput value={f.tags} onChange={(v) => set('tags', v)} placeholder="React, PostgreSQL…" max={8} /></Field>
+            <Field label="Roadmap (optional)" hint="Show visitors where the project is going. Up to 12 milestones.">
+              <div className="space-y-2">
+                {f.roadmap.map((r, i) => (
+                  <div key={i} className="flex items-center gap-2">
+                    <input
+                      aria-label={`Milestone ${i + 1} title`}
+                      className={cn(inputCls, 'min-w-0 flex-1')}
+                      maxLength={80}
+                      placeholder="e.g. Public beta"
+                      value={r.title}
+                      onChange={(e) => updateMilestone(i, { title: e.target.value })}
+                    />
+                    <select
+                      aria-label={`Milestone ${i + 1} status`}
+                      className={cn(inputCls, 'w-32 shrink-0')}
+                      value={r.status}
+                      onChange={(e) => updateMilestone(i, { status: e.target.value as RoadmapStatus })}
+                    >
+                      {ROADMAP_STATUS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+                    </select>
+                    <Btn type="button" variant="ghost" size="sm" aria-label={`Remove milestone ${i + 1}`} onClick={() => removeMilestone(i)}>
+                      <X className="size-4" aria-hidden />
+                    </Btn>
+                  </div>
+                ))}
+                <Btn type="button" variant="outline" size="sm" disabled={f.roadmap.length >= MAX_ROADMAP} onClick={addMilestone}>
+                  <Plus className="size-4" aria-hidden />Add milestone
+                </Btn>
+              </div>
+            </Field>
           </>
         )}
         {step === 1 && (
           <>
             <Field label="The problem" htmlFor="prob" hint="Who is hurting, and how much?"><textarea id="prob" rows={4} className={areaCls} value={f.problem} onChange={(e) => set('problem', e.target.value)} /></Field>
             <Field label="Your solution" htmlFor="sol"><textarea id="sol" rows={4} className={areaCls} value={f.solution} onChange={(e) => set('solution', e.target.value)} /></Field>
-            <Field label="Who is it for?" htmlFor="tu"><input id="tu" className={inputCls} value={f.targetUsers} onChange={(e) => set('targetUsers', e.target.value)} /></Field>
+            <Field label="Who is it for?" htmlFor="tu" hint="Press Enter for a new line. Line breaks are kept on your project page.">
+              <textarea id="tu" rows={3} maxLength={1000} className={areaCls} value={f.targetUsers} onChange={(e) => set('targetUsers', e.target.value)} />
+            </Field>
             <Field label="Key features"><ChipInput value={f.features} onChange={(v) => set('features', v)} placeholder="Offline mode, SMS alerts…" max={10} /></Field>
           </>
         )}
@@ -192,7 +237,7 @@ const githubOk = !f.githubUrl.trim() || /^[A-Za-z0-9-]+(\/[\w.-]+)?\/?$/.test(f.
 
       <div className="mt-5 flex justify-between">
         <Btn variant="ghost" disabled={step === 0} onClick={() => setStep(step - 1)}>Back</Btn>
-        {step < STEPS.length - 1 ? <Btn disabled={!valid[step]} onClick={() => setStep(step + 1)}>Continue</Btn> : <Btn disabled={busy || !valid[0]} onClick={submit}>{busy ? 'Saving…' : editing ? 'Save changes' : 'Publish project'}</Btn>}
+        {step < STEPS.length - 1 ? <Btn disabled={!valid[step]} onClick={() => setStep(step + 1)}>Continue</Btn> : <Btn disabled={busy || !valid.every(Boolean)} onClick={submit}>{busy ? 'Saving…' : editing ? 'Save changes' : 'Publish project'}</Btn>}
       </div>
     </div>
   );

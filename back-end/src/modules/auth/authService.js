@@ -4,6 +4,7 @@ import jwt from "jsonwebtoken";
 import { config } from "../../config/config.js";
 import crypto from "crypto";
 import { sendPasswordResetEmail } from "../../templates/emails/passwordReset.email.js";
+import { publishUserRegisteredEvent } from "../../events/userRegistered.js";
 
 import { generateUniqueUsername } from "../../utils/username.util.js";
 
@@ -27,6 +28,15 @@ export const registerUser = async ({ name, email, password, role }) => {
     data: { name, email, password: hashed, role: role, emailVerified: false, username },
   });
 
+
+  // welcome email event triggered. 
+  console.log("[register] user created, publishing event for:", user.email);
+  const published = await publishUserRegisteredEvent(user);
+  console.log("[register] publish result:", published);
+
+  console.log("Registration is successful!");
+  console.log("Registered User:", { id: user.id, name: user.name, email: user.email, role: user.role })
+
   return user;
 };
 
@@ -42,7 +52,7 @@ export const loginUser = async ({ email, password }) => {
   console.info('authService.loginUser: prisma.findUnique returned');
   if (!user) throw new Error("Invalid credentials");
 
-    // Check if user signed up with Google
+  // Check if user signed up with Google
   if (!user.password) {
     throw new Error("Please sign in with Google");
   }

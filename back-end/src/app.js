@@ -9,6 +9,7 @@ import { config } from "./config/config.js";
 import { apiLimiter } from "./middleware/rateLimit.js";
 import { originCheck } from "./middleware/originCheck.js";
 import { errorHandler } from "./middleware/errorHandler.js";
+import { connectRabbitMQ } from "./config/rabbitmq.js";
 
 import authRoutes from "./modules/auth/auth.routes.js";
 import startupRoutes from "./modules/startups/startup.routes.js";
@@ -23,6 +24,7 @@ import adminRoutes from "./modules/admin/admin.routes.js";
 import mediaRoutes from "./modules/media/media.routes.js";
 import connectionRoutes from "./modules/connections/connection.routes.js";
 import conversationRoutes from "./modules/conversations/conversation.routes.js";
+
 
 // Open Source Nepal
 import notificationRoutes from "./modules/notifications/notification.routes.js";
@@ -94,5 +96,7 @@ app.use("/api/reports", reportRoutes);
 
 app.use((req, res) => res.status(404).json({ message: "Not found" }));
 app.use(errorHandler);
+
+connectRabbitMQ();
 
 export default app;

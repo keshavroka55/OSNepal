@@ -1,5 +1,7 @@
 import prisma from "../../prisma.js";
 import { emitToRoom, userRoom } from "../../lib/realtime.js";
+import { queueNotificationEmail } from "./notification.email.js";
+
 
 const actorSelect = { id: true, name: true, username: true, avatar: true };
 
@@ -13,6 +15,7 @@ export async function notify({ userId, actorId = null, type, startupId = null, m
       include: { actor: { select: actorSelect }, startup: { select: { id: true, name: true, slug: true } } },
     });
     emitToRoom(userRoom(userId), "notification", n);
+    queueNotificationEmail(n);
     return n;
   } catch (err) {
     console.warn("notify failed:", err.message);

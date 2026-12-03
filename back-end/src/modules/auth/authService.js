@@ -31,7 +31,7 @@ export const registerUser = async ({ name, email, password, role }) => {
 
   // welcome email event triggered. 
   console.log("[register] user created, publishing event for:", user.email);
-  const published = await publishUserRegisteredEvent(user);
+  const published = publishUserRegisteredEvent(user);
   console.log("[register] publish result:", published);
 
   console.log("Registration is successful!");

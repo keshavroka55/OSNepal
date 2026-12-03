@@ -11,7 +11,10 @@ const envSchema = z.object({
   DATABASE_URL: z.string().min(1),
   JWT_SECRET: z.string().min(32, "JWT_SECRET must be at least 32 characters"),
   JWT_EXPIRATION: z.string().default("30d"),
-  CLIENT_URL: z.string().min(1), // comma-separated list of allowed origins
+
+
+  PUBLIC_CLIENT_URL: z.string().optional(),
+  CLIENT_URL: z.string().optional(),
 
   GOOGLE_CLIENT_ID: z.string().min(1),
   GOOGLE_CLIENT_SECRET: z.string().min(1),
@@ -22,6 +25,8 @@ const envSchema = z.object({
   EMAIL_USER: z.string().optional(),
   EMAIL_PASSWORD: z.string().optional(),
   EMAIL_FROM: z.string().optional(),
+  EMAIL_SECURE: z.string().optional(),
+
 
   REDIS_URL: z.string().default("redis://127.0.0.1:6379"),
   FEED_TTL: z.coerce.number().default(10),
@@ -45,4 +50,9 @@ export const config = {
     .split(",")
     .map((o) => o.trim())
     .filter(Boolean),
+
+
+  publicClientUrl: (parsed.data.PUBLIC_CLIENT_URL || parsed.data.CLIENT_URL.split(",")[0])
+    .trim()
+    .replace(/\/$/, ""),
 };

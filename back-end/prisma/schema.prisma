@@ -69,6 +69,8 @@ model User {
   commentVotes           CommentVote[]
   reportsFiled           Report[]       @relation("ReportReporter")
   reportsResolved        Report[]       @relation("ReportResolver")
+  emailNotifications Boolean @default(true) @map("email_notifications")
+
 
   @@map("users")
 }
@@ -398,6 +400,10 @@ enum NotificationType {
   INVESTOR_MARK
   BADGE
   CONNECTION
+  MESSAGE
+  POST_COMMENT
+  POST_VOTE
+  LEADERBOARD
 }
 
 enum LeaderboardType {

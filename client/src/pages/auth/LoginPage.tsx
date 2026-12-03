@@ -38,7 +38,12 @@ export default function LoginPage() {
         if (!userData) return;
 
         setUser(userData);
-        const redirectTarget = params.get("redirect") === "dashboard" ? "/dashboard" : "/home";
+
+        // sticky note logic
+        const saved = sessionStorage.getItem("postLoginPath");
+        const safePath = saved && saved.startsWith("/") && !saved.startsWith("//") ? saved : null;
+        const redirectTarget = params.get("redirect") === "dashboard" ? "/dashboard" : (safePath || "/home");
+
         navigate(redirectTarget, { replace: true });
       } catch (err: any) {
         const message = err?.response?.data?.message || "Google login completed but session sync failed. Please retry.";
@@ -65,8 +70,10 @@ export default function LoginPage() {
       setLoading(false);
     }
   };
-
   const handleGoogleLogin = () => {
+    // Remember where the user was heading; Google sends them back to /login
+    const from = (location.state as { from?: string } | null)?.from;
+    if (from) sessionStorage.setItem("postLoginPath", from);
     window.location.href = `${API_BASE_URL}/api/auth/google`;
   };
 

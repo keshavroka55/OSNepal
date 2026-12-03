@@ -2,6 +2,7 @@ import nodemailer from "nodemailer";
 import { config } from "../../config/config.js";
 import { BRAND } from "../../config/brand.js";
 
+
 export const transporter = nodemailer.createTransport({
     host: config.EMAIL_HOST,
     port: Number(config.EMAIL_PORT),

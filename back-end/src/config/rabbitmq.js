@@ -1,8 +1,8 @@
 import amqp from "amqplib";
 
 // ─── Queue names and retry rules (shared by the API and the worker) ──────────
-export const QUEUE_NAME = "welcome_email";
-export const DEAD_QUEUE_NAME = "welcome_email.dead"; // messages that failed every attempt
+export const QUEUE_NAME = "email_jobs";            // every email job goes here
+export const DEAD_QUEUE_NAME = "email_jobs.dead";  // jobs that failed all retries
 export const MAX_ATTEMPTS = 3;                       // 1 first try + 2 retries
 export const RETRY_DELAY_MS = 2000;                  // wait before a retry (grows each time)
 export const RECONNECT_BASE_MS = 2000;               // first wait before reconnecting
@@ -12,7 +12,6 @@ let connection = null;
 let channel = null;
 let reconnectTimer = null;
 let reconnectAttempts = 0;
-console.log("[rabbit-api] channel ready, queue:", QUEUE_NAME);
 
 // Wait 2s, 4s, 8s ... up to 30s between reconnect attempts.
 const nextReconnectDelay = () =>

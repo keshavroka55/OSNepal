@@ -4,6 +4,7 @@ import { Strategy as GoogleStrategy } from "passport-google-oauth20";
 import { config } from "./config.js";
 import prisma from "../prisma.js";
 import { generateUniqueUsername } from "../utils/username.util.js";
+import { publishUserRegisteredEvent } from "../events/userRegistered.js";
 
 
 passport.use(
@@ -41,6 +42,7 @@ passport.use(
             isNewUser = false; // Existing user - just linking Google
           } else {
             // Create new user
+            const username = await generateUniqueUsername(profile.displayName);
             user = await prisma.user.create({
               data: {
                 googleId: profile.id,
@@ -49,9 +51,12 @@ passport.use(
                 avatar: profile.photos[0]?.value,
                 emailVerified: true,
                 role: "user",
+                username,
               },
             });
             isNewUser = true; // Newly created user
+            await publishUserRegisteredEvent(user); // Trigger welcome-email event
+
           }
         }
 

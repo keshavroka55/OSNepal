@@ -7,9 +7,7 @@ export const BRAND = {
     shortName: "OSNepal",
     emoji: "🇳🇵",
 
-    clientUrl:
-        config.CLIENT_URL || "https://osnepal.keshavroka.com.np",
-
+    clientUrl: config.publicClientUrl,
     from: config.EMAIL_FROM,
 
     resetExpiry: "1 hour",

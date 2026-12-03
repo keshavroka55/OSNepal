@@ -1,6 +1,5 @@
 import amqp from "amqplib";
 import "dotenv/config";
-import { sendWelcomeEmail } from "./src/services/email/welcomeEmail.js";
 import {
     QUEUE_NAME,
     DEAD_QUEUE_NAME,
@@ -9,6 +8,15 @@ import {
     RECONNECT_BASE_MS,
 } from "./src/config/rabbitmq.js";
 
+import { sendNotificationEmail } from "./src/services/email/notificationEmail.js";
+import { sendWelcomeEmail } from "./src/services/email/welcomeEmail.js";
+
+
+// Which function sends which email, chosen by the job's event label
+const handlers = {
+    USER_REGISTERED: sendWelcomeEmail,
+    NOTIFICATION: sendNotificationEmail,
+};
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 
@@ -42,18 +50,24 @@ const handleFailure = async (channel, message, error) => {
 const handleMessage = (channel) => async (message) => {
     if (!message) return; // RabbitMQ cancelled this consumer
 
-    console.log("[worker] GOT MESSAGE:", message.content.toString(), "redelivered:", message.fields.redelivered);
-
     try {
         const event = JSON.parse(message.content.toString());
-        console.log("Received event:", event.event);
+        console.log("[worker] received:", event.event);
 
-        await sendWelcomeEmail(event.data);
+        // Pick the right sender for this job
+        const handler = handlers[event.event];
+        if (!handler) {
+            console.warn("Unknown email job, dropping:", event.event);
+            channel.ack(message); // ack it, otherwise it would come back forever
+            return;
+        }
 
-        channel.ack(message); // only acknowledge once the email was really sent
-        console.log(`Welcome email sent to ${event.data.email}`);
+        await handler(event.data);   // welcome OR notification email
+
+        channel.ack(message);        // only acknowledge once the email was really sent
+        console.log(`[worker] ${event.event} email sent`);
     } catch (error) {
-        await handleFailure(channel, message, error);
+        await handleFailure(channel, message, error); // same retry logic as before
     }
 };
 

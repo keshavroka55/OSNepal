@@ -35,13 +35,30 @@ router.get(
     passport.authenticate("google", { scope: ["profile", "email"] })
 );
 
+// router.get(
+//     "/google/callback",
+//     passport.authenticate("google", {
+//         failureRedirect: `${config.allowedOrigins[0]}/login?error=google_auth_failed`,
+//         session: false
+//     }),
+//     googleCallback
+// );
+
+
 router.get(
-    "/google/callback",
-    passport.authenticate("google", {
-        failureRedirect: `${config.allowedOrigins[0]}/login?error=google_auth_failed`,
-        session: false
-    }),
-    googleCallback
+  "/google/callback",
+  (req, res, next) => {
+    passport.authenticate("google", { session: false }, (err, user) => {
+      if (err || !user) {
+        // err.code is Google's real reason, e.g. "invalid_grant"
+        console.error("Google auth failed:", err?.code, err?.message, req.originalUrl.slice(0, 40));
+        return res.redirect(`${config.allowedOrigins[0]}/login?error=google_auth_failed`);
+      }
+      req.user = user; // googleCallback reads req.user
+      next();
+    })(req, res, next);
+  },
+  googleCallback
 );
 
 

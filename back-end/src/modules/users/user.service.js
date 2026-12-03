@@ -183,6 +183,7 @@ export const updateMyProfile = async (userId, data) => {
   if (data.firm !== undefined) updateData.firm = data.firm;
   if (data.ticketSize !== undefined) updateData.ticketSize = data.ticketSize;
   if (data.profileCompleted !== undefined) updateData.profileCompleted = !!data.profileCompleted;
+  if (data.emailNotifications !== undefined) updateData.emailNotifications = !!data.emailNotifications;
 
   return prisma.user.update({
     where: { id: userId },
@@ -209,6 +210,7 @@ export const updateMyProfile = async (userId, data) => {
       twitterUrl: true,
       linkedinUrl: true,
       githubUrl: true,
+      emailNotifications: true
     },
   });
 };

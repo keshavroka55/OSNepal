@@ -1,4 +1,3 @@
-
 services:
   api:
     image: os-nepal-api:${IMAGE_TAG:-latest}
@@ -20,6 +19,8 @@ services:
       db:
         condition: service_healthy
       redis:
+        condition: service_healthy
+      rabbitmq:
         condition: service_healthy
     healthcheck:
       test:
@@ -67,10 +68,30 @@ services:
     networks:
       - os-nepal-net
 
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    container_name: os-nepal-rabbitmq
+    restart: always
+    environment:
+      RABBITMQ_DEFAULT_USER: osnepal
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD}
+      RABBITMQ_DEFAULT_VHOST: osnepal
+    volumes:
+      - rabbitmqdata:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+    networks:
+      - os-nepal-net
+
 volumes:
   pgdata:
     driver: local
   redisdata:
+    driver: local
+  rabbitmqdata:
     driver: local
 
 networks:

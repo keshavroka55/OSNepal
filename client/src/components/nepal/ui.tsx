@@ -1,6 +1,6 @@
 import { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { Heart, MessageSquare, Users, ShieldCheck, BadgeCheck, Loader2, Inbox } from 'lucide-react';
+import { CircleHelp, Heart, MessageSquare, Users, ShieldCheck, BadgeCheck, Loader2, Inbox } from 'lucide-react';
 import { STAGE_META, TYPE_META, imgUrl } from '../../features/nepal/meta';
 import type { BadgeDef, Person, Project, ProjectStage, ProjectType, Ranking } from '../../features/nepal/types';
 import { cn } from '../ui/utils';
@@ -21,7 +21,8 @@ export function UserAvatar({ user, size = 'md', className }: { user: Pick<Person
 export function ProjectLogo({ project, size = 'md' }: { project: { name: string; logo?: string | null; type: ProjectType }; size?: 'sm' | 'md' | 'lg' }) {
   const s = { sm: 'size-9 text-base', md: 'size-12 text-xl', lg: 'size-20 text-3xl' }[size];
   const src = imgUrl(project.logo);
-  const TypeIcon = TYPE_META[project.type].icon;
+  const meta = project.type ? TYPE_META[project.type] : undefined;
+  const TypeIcon = meta?.icon ?? CircleHelp;
 
   return src ? (
     <img src={src} alt="" className={cn(s, 'shrink-0 rounded-lg border border-border bg-surface object-cover')} />
@@ -33,11 +34,15 @@ export function ProjectLogo({ project, size = 'md' }: { project: { name: string;
 
 export function TypeBadge({ type }: { type: ProjectType }) {
   const m = TYPE_META[type];
+  if (!m) {
+    return <span className="inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium text-text-muted">Unknown type</span>;
+  }
   return <span className={cn('inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-medium', m.tone)}>{m.label}</span>;
 }
 
 export function StageBadge({ stage }: { stage: ProjectStage }) {
-  return <span className="inline-flex items-center rounded-full border border-border px-2 py-0.5 text-xs font-medium text-text-muted">{STAGE_META[stage].label}</span>;
+  const label = STAGE_META[stage]?.label ?? 'Unknown stage';
+  return <span className="inline-flex items-center rounded-full border border-border px-2 py-0.5 text-xs font-medium text-text-muted">{label}</span>;
 }
 
 export function Tag({ children }: { children: ReactNode }) {

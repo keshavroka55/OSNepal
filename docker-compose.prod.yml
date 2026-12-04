@@ -86,6 +86,25 @@ services:
     networks:
       - os-nepal-net
 
+  worker:
+    image: os-nepal-api:${IMAGE_TAG:-latest}
+    build:
+      context: ./back-end
+      dockerfile: Dockerfile
+    container_name: os-nepal-worker
+    restart: always
+    env_file:
+      - ./back-end/.env
+    environment:
+      NODE_ENV: production
+      REDIS_URL: redis://redis:6379
+    command: ["npm", "run", "worker"]
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - os-nepal-net
+
 volumes:
   pgdata:
     driver: local

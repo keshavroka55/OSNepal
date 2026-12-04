@@ -1,0 +1,80 @@
+groups:
+  - name: os-nepal
+    rules:
+      - alert: TargetDown
+        expr: 'up == 0'
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Target {{ $labels.job }} is down"
+      - alert: HighCpu
+        expr: '100 - avg(rate(node_cpu_seconds_total{mode="idle"}[5m])) * 100 > 85'
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "VPS CPU above 85%"
+      - alert: HighMemory
+        expr: '(1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes) * 100 > 85'
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "VPS RAM above 85%"
+      - alert: DiskSpaceLow
+        expr: '(1 - node_filesystem_avail_bytes{mountpoint="/"} / node_filesystem_size_bytes{mountpoint="/"}) * 100 > 80'
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Root disk above 80% used"
+      - alert: ApiDown
+        expr: 'probe_success{job="api-health"} == 0'
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "OS Nepal API health check failing"
+      - alert: ApiSlow
+        expr: 'avg_over_time(probe_duration_seconds{job="api-health"}[5m]) > 1'
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "API health check slower than 1s"
+      - alert: PostgresDown
+        expr: 'pg_up == 0'
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "PostgreSQL unreachable"
+      - alert: RedisDown
+        expr: 'redis_up == 0'
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Redis unreachable"
+      - alert: EmailQueueNoConsumer
+        expr: 'rabbitmq_detailed_queue_consumers{queue="email_jobs"} < 1'
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "No worker consuming email_jobs"
+      - alert: EmailQueueBacklog
+        expr: 'rabbitmq_detailed_queue_messages{queue="email_jobs"} > 100'
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "email_jobs backlog above 100"
+      - alert: DeadLetterMessages
+        expr: 'rabbitmq_detailed_queue_messages{queue="email_jobs.dead"} > 0'
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Failed email jobs in email_jobs.dead"

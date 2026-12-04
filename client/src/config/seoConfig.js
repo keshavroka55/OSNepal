@@ -4,7 +4,7 @@
  * Used by SEOHead component to dynamically manage meta tags
  */
 
-const SITE_URL = import.meta.env.VITE_SITE_URL || 'https://opensourcenepal.org';
+const SITE_URL = import.meta.env.VITE_SITE_URL || 'https://osnepal.keshavroka.com.np';
 const SITE_NAME = 'Open Source Nepal';
 const SITE_DESCRIPTION = 'Open Source Nepal is the premier platform for indie hackers and founders to launch products, gain community traction, and connect with angel investors.';
 const DEFAULT_OG_IMAGE = `${SITE_URL}/og-image.jpg`;

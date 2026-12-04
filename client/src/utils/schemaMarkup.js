@@ -24,7 +24,7 @@ export const getOrganizationSchema = () => ({
   contactPoint: {
     '@type': 'ContactPoint',
     contactType: 'Customer Service',
-    email: 'support@opensourcenepal.org',
+    email: 'krishjak1244@gmail.com',
     url: SEO_CONFIG.siteUrl,
   },
 });

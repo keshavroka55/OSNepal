@@ -76,13 +76,16 @@ function PostBody({ post, space, onChange }: { post: Post; space: Space | null; 
               {post.tags.map((t) => <li key={t.slug} className="rounded-sm bg-surface-raised px-2 py-0.5 text-xs text-text-muted">#{t.name}</li>)}
             </ul>
           )}
-
           {post.startup && (
-            <Link to={`/products/${post.startup.slug}`} className="mt-4 flex items-center gap-3 rounded-lg border border-border bg-surface p-3 hover:bg-surface-raised">
-              <Link to={`/projects/${post.startup.slug}`} className="mt-4 flex items-center gap-3 rounded-lg border border-border bg-surface p-3 hover:bg-surface-raised">
-                <ProjectLogo project={post.startup} size="md" />
-                <span>...</span>
-              </Link>              <span><span className="block font-medium">{post.startup.name}</span><span className="block text-sm text-text-muted">{post.startup.tagline}</span></span>
+            <Link
+              to={`/projects/${post.startup.slug}`}
+              className="mt-4 flex items-center gap-3 rounded-lg border border-border bg-surface p-3 hover:bg-surface-raised"
+            >
+              <ProjectLogo project={post.startup} size="md" />
+              <span>
+                <span className="block font-medium">{post.startup.name}</span>
+                <span className="block text-sm text-text-muted">{post.startup.tagline}</span>
+              </span>
             </Link>
           )}
 

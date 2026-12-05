@@ -2,7 +2,7 @@
   "trailingSlash": false,
   "rewrites": [
     {
-      "source": "/(.*)",
+      "source": "/((?!static-assets|about|why-i-built-osnepal|how-it-works|problems-we-solve|for-students|for-developers|for-founders|faq|community-guidelines|contact|blog|sitemap-content\\.xml).*)",
       "destination": "/index.html"
     }
   ]

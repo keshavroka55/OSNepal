@@ -7,17 +7,14 @@ on:
     paths-ignore:
       - "monitoring/**"
 
+concurrency:
+  group: production
+  cancel-in-progress: false
+  
 jobs:
   # Deploy only runs when the same checks as CI pass.
   test:
-    name: Test before deploy
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: 22 }
-      - run: cd back-end && npm ci && npm test
-      - run: cd client && npm ci && npm run typecheck && npm run build:check
+    uses: ./.github/workflows/ci.yml
 
   deploy:
     name: Deploy to DigitalOcean

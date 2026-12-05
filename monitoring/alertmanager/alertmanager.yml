@@ -1,6 +1,6 @@
 # By default alerts are only shown in the Alertmanager UI .
 route:
-  receiver: default
+  receiver: email
   group_by: [alertname]
   group_wait: 30s
   group_interval: 5m

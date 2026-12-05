@@ -1,0 +1,35 @@
+:root{--bg:#f6f7f9;--surface:#fff;--raised:#eef0f4;--border:#d9dce3;--text:#14161b;--muted:#555b69;
+--primary:#2250e0;--primary-hover:#1b43c0;--on-primary:#fff;--shadow:0 2px 8px -2px rgb(20 22 27/.10)}
+.dark{--bg:#0e1014;--surface:#15181e;--raised:#1d212a;--border:#2b303b;--text:#e9ebf0;--muted:#9ba2b1;
+--primary:#7b9cff;--primary-hover:#9ab4ff;--on-primary:#0a1128;--shadow:none}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);line-height:1.65;
+font-family:'Inter Variable',Inter,ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif}
+a{color:var(--primary)}a:hover{color:var(--primary-hover)}
+:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.wrap{max-width:720px;margin:0 auto;padding:0 20px}
+header{background:var(--surface);border-bottom:1px solid var(--border)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;max-width:960px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:600;color:var(--text);text-decoration:none}
+.brand img{width:28px;height:28px;border-radius:6px}
+nav{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;font-size:.9rem}
+nav a{color:var(--muted);text-decoration:none}nav a:hover{color:var(--text)}
+button.theme{background:var(--raised);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:4px 10px;cursor:pointer}
+main{padding:40px 0 56px}
+h1{font-size:2rem;line-height:1.2;margin:0 0 12px}
+h2{font-size:1.3rem;margin:32px 0 8px}
+h3{font-size:1.05rem;margin:0 0 4px}
+.lead{font-size:1.1rem;color:var(--muted);margin:0 0 24px}
+.meta{color:var(--muted);font-size:.875rem;margin-bottom:24px}
+.grid{display:grid;gap:12px;margin:16px 0}
+@media(min-width:640px){.grid.two{grid-template-columns:1fr 1fr}}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px;box-shadow:var(--shadow)}
+.card p{margin:0;color:var(--muted)}
+.btn{display:inline-block;background:var(--primary);color:var(--on-primary);padding:10px 18px;border-radius:8px;
+font-weight:600;text-decoration:none;margin-top:16px}
+.btn:hover{background:var(--primary-hover);color:var(--on-primary)}
+details{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:12px 16px;margin:8px 0}
+summary{cursor:pointer;font-weight:600}
+footer{border-top:1px solid var(--border);background:var(--surface);color:var(--muted);font-size:.875rem;padding:24px 0}
+footer .wrap{max-width:960px;display:flex;flex-wrap:wrap;gap:8px 20px}
+footer a{color:var(--muted)}

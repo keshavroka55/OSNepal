@@ -2,27 +2,102 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://osnepal.keshavroka.com.np/</loc>
-    <changefreq>daily</changefreq>
-    <priority>1.0</priority>
+    <lastmod>2026-12-05</lastmod>
   </url>
   <url>
     <loc>https://osnepal.keshavroka.com.np/discover</loc>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
+    <lastmod>2026-12-05</lastmod>
+  </url>
+  <url>
+    <loc>https://osnepal.keshavroka.com.np/startups</loc>
+    <lastmod>2026-12-05</lastmod>
+  </url>
+  <url>
+    <loc>https://osnepal.keshavroka.com.np/open-source</loc>
+    <lastmod>2026-12-05</lastmod>
   </url>
   <url>
     <loc>https://osnepal.keshavroka.com.np/people</loc>
-    <changefreq>daily</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://osnepal.keshavroka.com.np/leaderboard</loc>
-    <changefreq>daily</changefreq>
-    <priority>0.7</priority>
+    <lastmod>2026-12-05</lastmod>
   </url>
   <url>
     <loc>https://osnepal.keshavroka.com.np/ideas</loc>
-    <changefreq>daily</changefreq>
-    <priority>0.8</priority>
+    <lastmod>2026-12-05</lastmod>
+  </url>
+  <url>
+    <loc>https://osnepal.keshavroka.com.np/leaderboard</loc>
+    <lastmod>2026-12-05</lastmod>
+  </url>
+  <url>
+    <loc>https://osnepal.keshavroka.com.np/ecosystem</loc>
+    <lastmod>2026-12-05</lastmod>
+  </url>
+  <url>
+    <loc>https://osnepal.keshavroka.com.np/about</loc>
+    <lastmod>2026-12-05</lastmod>
+  </url>
+  <url>
+    <loc>https://osnepal.keshavroka.com.np/why-i-built-osnepal</loc>
+    <lastmod>2026-12-05</lastmod>
+  </url>
+  <url>
+    <loc>https://osnepal.keshavroka.com.np/how-it-works</loc>
+    <lastmod>2026-12-05</lastmod>
+  </url>
+  <url>
+    <loc>https://osnepal.keshavroka.com.np/problems-we-solve</loc>
+    <lastmod>2026-12-05</lastmod>
+  </url>
+  <url>
+    <loc>https://osnepal.keshavroka.com.np/for-students</loc>
+    <lastmod>2026-12-05</lastmod>
+  </url>
+  <url>
+    <loc>https://osnepal.keshavroka.com.np/for-developers</loc>
+    <lastmod>2026-12-05</lastmod>
+  </url>
+  <url>
+    <loc>https://osnepal.keshavroka.com.np/for-founders</loc>
+    <lastmod>2026-12-05</lastmod>
+  </url>
+  <url>
+    <loc>https://osnepal.keshavroka.com.np/faq</loc>
+    <lastmod>2026-12-05</lastmod>
+  </url>
+  <url>
+    <loc>https://osnepal.keshavroka.com.np/community-guidelines</loc>
+    <lastmod>2026-12-05</lastmod>
+  </url>
+  <url>
+    <loc>https://osnepal.keshavroka.com.np/contact</loc>
+    <lastmod>2026-12-05</lastmod>
+  </url>
+  <url>
+    <loc>https://osnepal.keshavroka.com.np/blog</loc>
+    <lastmod>2026-12-05</lastmod>
+  </url>
+  <url>
+    <loc>https://osnepal.keshavroka.com.np/blog/find-open-source-projects-nepal</loc>
+    <lastmod>2026-12-05</lastmod>
+  </url>
+  <url>
+    <loc>https://osnepal.keshavroka.com.np/blog/find-cofounder-nepal</loc>
+    <lastmod>2026-12-05</lastmod>
+  </url>
+  <url>
+    <loc>https://osnepal.keshavroka.com.np/blog/build-developer-portfolio-nepal-students</loc>
+    <lastmod>2026-12-05</lastmod>
+  </url>
+  <url>
+    <loc>https://osnepal.keshavroka.com.np/privacy</loc>
+    <lastmod>2026-12-05</lastmod>
+  </url>
+  <url>
+    <loc>https://osnepal.keshavroka.com.np/terms</loc>
+    <lastmod>2026-12-05</lastmod>
+  </url>
+  <url>
+    <loc>https://osnepal.keshavroka.com.np/cookies</loc>
+    <lastmod>2026-12-05</lastmod>
   </url>
 </urlset>

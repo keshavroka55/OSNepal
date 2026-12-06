@@ -11,6 +11,15 @@ type FooterLink = {
 const REPO = 'https://github.com/keshavroka55/OSNepal';
 
 const footerLinks: Record<string, FooterLink[]> = {
+  About: [
+    { label: 'About OSNepal', path: '/about' },
+    { label: 'Why I built OSNepal', path: '/why-i-built-osnepal' },
+    { label: 'How it works', path: '/how-it-works' },
+    { label: 'Problems we solve', path: '/problems-we-solve' },
+    { label: 'Blog', path: '/blog' },
+    { label: 'FAQ', path: '/faq' },
+    { label: 'Contact', path: '/contact' },
+  ],
   Explore: [
     { label: 'Discover projects', path: '/discover' },
     { label: 'Open source', path: '/open-source' },
@@ -22,19 +31,22 @@ const footerLinks: Record<string, FooterLink[]> = {
     { label: 'Discussions', path: '/ecosystem' },
     { label: 'Share a project', path: '/create' },
     { label: 'For investors', path: '/register' },
+    { label: 'For students', path: '/for-students' },
+    { label: 'For developers', path: '/for-developers' },
+    { label: 'For founders', path: '/for-founders' },
   ],
   Legal: [
     { label: 'Privacy Policy', path: '/privacy' },
     { label: 'Terms of Service', path: '/terms' },
     { label: 'Cookie Policy', path: '/cookies' },
+    { label: 'Community guidelines', path: '/community-guidelines' },
   ],
-
   Project: [
     { label: 'GitHub', path: REPO, external: true },
     { label: 'Contribute', path: `${REPO}/blob/main/CONTRIBUTING.md`, external: true },
     { label: 'Report an issue', path: `${REPO}/issues`, external: true },
     { label: 'Contributors', path: `${REPO}/graphs/contributors`, external: true },
-    { label: 'Connet With Me', path: `https://keshavroka.com.np`, external: true },
+    { label: 'Connect with me', path: 'https://keshavroka.com.np', external: true },
   ],
 };
 
@@ -43,7 +55,7 @@ export function Footer() {
     <footer className="border-t border-border bg-background">
       <div className="mx-auto w-full max-w-[1240px] px-4 pt-14 pb-8 sm:px-6 sm:pt-16 lg:px-8">
         {/* Link columns */}
-        <div className="grid grid-cols-2 gap-x-8 gap-y-10 md:grid-cols-4 md:gap-x-12">
+        <div className="grid grid-cols-2 gap-x-8 gap-y-10 md:grid-cols-5 md:gap-x-12">
           {Object.entries(footerLinks).map(([category, links]) => (
             <div key={category}>
               <h3 className="mb-4 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">

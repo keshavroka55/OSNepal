@@ -50,6 +50,11 @@ const SpacePage = page(() => import('../pages/ecosystem/SpacePage'));
 const PostPage = page(() => import('../pages/ecosystem/PostPage'));
 const NewPostPage = page(() => import('../pages/ecosystem/NewPostPage'));
 
+import { PAGES } from '../content/pages';
+const ContentPage = page(() => import('../pages/content/ContentPage'));
+const BlogIndex = page(() => import('../pages/content/BlogIndex'));
+const BlogPost = page(() => import('../pages/content/BlogPost'));
+
 const LEGACY_REDIRECTS: Record<string, string> = {
   '/products': '/discover',
   '/submit': '/create',
@@ -87,6 +92,13 @@ export default function AppRoutes() {
         <Route path="/terms" element={<TermsPage />} />
         <Route path="/cookies" element={<CookiesPage />} />
         <Route path="/onboarding" element={<Onboarding />} />
+
+        {/* Static content pages: one route per entry in content/pages.ts */}
+        {PAGES.map((p) => (
+          <Route key={p.slug} path={`/${p.slug}`} element={<ContentPage slug={p.slug} />} />
+        ))}
+        <Route path="/blog" element={<BlogIndex />} />
+        <Route path="/blog/:slug" element={<BlogPost />} />
 
         {/* Admin console (own layout) */}
         <Route path="/dashboard" element={<Dashboard />} />

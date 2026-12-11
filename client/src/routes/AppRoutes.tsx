@@ -4,6 +4,7 @@ import NotFoundPage from '../pages/NotFoundPage';
 import SplashPage from '../pages/landing_page/SplashPage';
 import { useAuth } from '../contexts/AuthContext';
 import DashboardSidebar from '../components/DashboardSidebar';
+import Launchpad from '../pages/nepal/Launchpad';
 
 // Route-level code splitting: each page loads only when visited.
 const page = (loader: () => Promise<{ default: React.ComponentType<any> }>) => lazy(loader);
@@ -50,10 +51,12 @@ const SpacePage = page(() => import('../pages/ecosystem/SpacePage'));
 const PostPage = page(() => import('../pages/ecosystem/PostPage'));
 const NewPostPage = page(() => import('../pages/ecosystem/NewPostPage'));
 
+
 import { PAGES } from '../content/pages';
 const ContentPage = page(() => import('../pages/content/ContentPage'));
 const BlogIndex = page(() => import('../pages/content/BlogIndex'));
 const BlogPost = page(() => import('../pages/content/BlogPost'));
+
 
 const LEGACY_REDIRECTS: Record<string, string> = {
   '/products': '/discover',
@@ -83,7 +86,8 @@ export default function AppRoutes() {
     <Suspense fallback={<div className="p-8 text-center text-sm text-text-muted" role="status">Loading…</div>}>
       <Routes>
         {/* Public */}
-        <Route path="/" element={<SplashPage />} />
+        <Route path="/" element={<Launchpad />} />
+        <Route path="/welcome" element={<SplashPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />

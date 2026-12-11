@@ -10,6 +10,33 @@ type FooterLink = {
 };
 const REPO = 'https://github.com/keshavroka55/OSNepal';
 
+// to send the feedback & suggestions thorough a mail: 
+
+const CONTACT_EMAIL = 'keshavrokaya1244@gmail.com';
+const MAIL_SUBJECT = 'Message for OpenSource Nepal';
+const MAIL_BODY = `Hello,
+
+I found OSNepal and wanted to reach out.
+
+[Write your message here: share a project, an idea, feedback, or a question]
+
+Name:
+
+Thanks!`;
+
+// Opens Gmail's compose window in the browser
+const gmailComposeUrl =
+  `https://mail.google.com/mail/?view=cm&fs=1` +
+  `&to=${encodeURIComponent(CONTACT_EMAIL)}` +
+  `&su=${encodeURIComponent(MAIL_SUBJECT)}` +
+  `&body=${encodeURIComponent(MAIL_BODY)}`;
+
+// Opens the user's default mail app (fallback for non-Gmail users)
+const mailtoUrl =
+  `mailto:${CONTACT_EMAIL}` +
+  `?subject=${encodeURIComponent(MAIL_SUBJECT)}` +
+  `&body=${encodeURIComponent(MAIL_BODY)}`;
+
 const footerLinks: Record<string, FooterLink[]> = {
   About: [
     { label: 'About OSNepal', path: '/about' },
@@ -47,6 +74,8 @@ const footerLinks: Record<string, FooterLink[]> = {
     { label: 'Report an issue', path: `${REPO}/issues`, external: true },
     { label: 'Contributors', path: `${REPO}/graphs/contributors`, external: true },
     { label: 'Connect with me', path: 'https://keshavroka.com.np', external: true },
+    { label: 'Feedback & Suggestions', path: gmailComposeUrl, external: true },
+
   ],
 };
 

@@ -19,10 +19,10 @@ import { ThemeToggle } from '../../components/ThemeToggle';
 
 // Main links shown for everyone (desktop and mobile use the same list)
 const NAV_LINKS = [
-  { label: 'Projects', to: '/discover' },
-  { label: 'Leaderboard', to: '/leaderboard' },
-  { label: 'People', to: '/people' },
-  { label: 'Discussions', to: '/ecosystem' },
+  { label: '???', to: '/welcome' },
+  // { label: 'Leaderboard', to: '/leaderboard' },
+  // { label: 'People', to: '/people' },
+  // { label: 'Discussions', to: '/ecosystem' },
 ];
 
 export function Navbar() {

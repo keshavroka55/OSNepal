@@ -208,27 +208,114 @@ function Thread({ c, onReply, depth = 0 }: { c: ProjectComment; onReply: (id: st
 }
 
 import { listComments } from '../../features/nepal/api';
+
 function Feedback({ p, user, onChange, onAuth }: { p: Project; user: { id: string } | null; onChange: () => void; onAuth: () => void }) {
   const { data, reload } = useAsync(() => listComments(p.id), [p.id]);
   const [text, setText] = useState('');
   const [replyTo, setReplyTo] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!user) return onAuth();
     setBusy(true);
-    try { await addComment(p.id, text.trim(), replyTo ?? undefined); setText(''); setReplyTo(null); await reload(); onChange(); } catch (err) { notify.error(errMsg(err)); } finally { setBusy(false); }
+    try {
+      await addComment(p.id, text.trim(), replyTo ?? undefined);
+      setText('');
+      setReplyTo(null);
+      await reload();
+      onChange();
+    } catch (err) {
+      notify.error(errMsg(err));
+    } finally {
+      setBusy(false);
+    }
   };
+
+  const startReply = (id: string) => {
+    setReplyTo(id);
+    document.querySelector('textarea[aria-label="Your feedback"]')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  };
+
+  // Renders one comment (plus its replies) with clickable avatar + name
+  const renderComment = (c: ProjectComment, depth = 0): React.ReactNode => {
+    const profileHref = `/u/${c.user?.id}`; // change to your real profile route
+
+    return (
+      <div key={c.id} className={cn('px-4 py-3', depth > 0 && 'ml-8 border-l border-border pl-4')}>
+        <div className="flex items-start gap-3">
+          {c.user ? (
+            <Link
+              to={profileHref}
+              aria-label={`View ${c.user.name}'s profile`}
+              className="shrink-0 rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+            >
+              <UserAvatar user={c.user} size="sm" />
+            </Link>
+          ) : (
+            <UserAvatar user={{ name: 'Deleted user', avatar: null }} size="sm" />
+          )}
+
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-baseline gap-x-2">
+              {c.user ? (
+                <Link to={profileHref} className="text-sm font-semibold hover:underline focus-visible:underline">
+                  {c.user.name}
+                </Link>
+              ) : (
+                <span className="text-sm font-semibold text-text-muted">Deleted user</span>
+              )}
+              <time className="text-xs text-text-muted" dateTime={c.createdAt}>
+                {new Date(c.createdAt).toLocaleDateString()}
+              </time>
+            </div>
+
+            <p className="mt-1 whitespace-pre-wrap wrap-break-word text-sm">{c.user.headline}</p>
+
+            <button type="button" className="mt-1 text-xs text-text-muted hover:underline" onClick={() => startReply(c.id)}>
+              Reply
+            </button>
+          </div>
+        </div>
+
+        {c.replies?.map((r) => renderComment(r, depth + 1))}
+      </div>
+    );
+  };
+
   return (
     <div>
-      {p.openToFeedback && <p className="mb-3 rounded-md bg-primary/8 p-3 text-sm text-primary">The team is actively asking for feedback. What would make this more useful?</p>}
+      {p.openToFeedback && (
+        <p className="mb-3 rounded-md bg-primary/8 p-3 text-sm text-primary">
+          The team is actively asking for feedback. What would make this more useful?
+        </p>
+      )}
+
       <form onSubmit={submit} className="mb-4">
-        {replyTo && <p className="mb-1 text-xs text-text-muted">Replying… <button type="button" className="underline" onClick={() => setReplyTo(null)}>cancel</button></p>}
-        <textarea aria-label="Your feedback" required rows={3} maxLength={2000} value={text} onChange={(e) => setText(e.target.value)} className={areaCls} placeholder="Share honest, specific feedback…" />
-        <div className="mt-2 flex justify-end"><Btn type="submit" disabled={busy || !text.trim()}>{user ? 'Post' : 'Sign in to comment'}</Btn></div>
+        {replyTo && (
+          <p className="mb-1 text-xs text-text-muted">
+            Replying… <button type="button" className="underline" onClick={() => setReplyTo(null)}>cancel</button>
+          </p>
+        )}
+        <textarea
+          aria-label="Your feedback"
+          required
+          rows={3}
+          maxLength={2000}
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          className={areaCls}
+          placeholder="Share honest, specific feedback…"
+        />
+        <div className="mt-2 flex justify-end">
+          <Btn type="submit" disabled={busy || !text.trim()}>{user ? 'Post' : 'Sign in to comment'}</Btn>
+        </div>
       </form>
+
       <Card className="divide-y divide-border py-2">
-        {data && data.length > 0 ? data.map((c) => <Thread key={c.id} c={c} onReply={(id) => { setReplyTo(id); }} />) : <EmptyState title="No feedback yet" hint="Be the first to share a thought." />}
+        {data && data.length > 0
+          ? data.map((c) => renderComment(c))
+          : <EmptyState title="No feedback yet" hint="Be the first to share a thought." />}
       </Card>
     </div>
   );

@@ -7,14 +7,14 @@ services:
     container_name: os-nepal-api
     restart: always
     env_file:
-      - ./back-end/.env
+      - ./back-end/.env.production
     environment:
       NODE_ENV: production
       REDIS_URL: redis://redis:6379
     ports:
       - "8003:8000"
     volumes:
-      - /opt/os-nepal/uploads:/app/public/uploads
+      - ./uploads:/app/public/uploads
     depends_on:
       db:
         condition: service_healthy
@@ -94,7 +94,7 @@ services:
     container_name: os-nepal-worker
     restart: always
     env_file:
-      - ./back-end/.env
+      - ./back-end/.env.production
     environment:
       NODE_ENV: production
       REDIS_URL: redis://redis:6379

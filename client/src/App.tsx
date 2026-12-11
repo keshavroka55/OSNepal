@@ -11,7 +11,7 @@ export default function App() {
   const { pathname } = useLocation();
   // The chat screen needs the full viewport height.
   // The footer belongs to public pages only; signed-in screens use the app shell.
-  const PUBLIC = ['/', '/login', '/register', '/forgot-password', '/reset-password', '/privacy', '/terms', '/cookies'];
+  const PUBLIC = ['/', '/welcome', '/login', '/register', '/forgot-password', '/reset-password', '/privacy', '/terms', '/cookies'];
   const hideFooter = !PUBLIC.includes(pathname);
 
   return (

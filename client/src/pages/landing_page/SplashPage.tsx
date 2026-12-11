@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'rea
 import { Link, useNavigate } from 'react-router-dom';
 import {
   ArrowRight, Award, BadgeCheck, Check, Code2, Compass, GraduationCap, Handshake, Image as ImageIcon,
-  Lightbulb, MessagesSquare, Rocket, Search, ShieldCheck, ThumbsUp, TrendingUp, Trophy, Users,
+  Lightbulb, MessagesSquare, Rocket, Search, ShieldCheck, Mail,ThumbsUp, TrendingUp, MessageSquare, Trophy, Users,
   type LucideIcon,
 } from 'lucide-react';
 import { Navbar } from '../../components/layout/Navbar';
@@ -14,6 +14,9 @@ import { TYPES, TYPE_META } from '../../features/nepal/meta';
 import SectionDivider from '../../components/SectionDivider';
 import InstallAppButton from '../../components/InstallButton';
 import { Card } from '../../components/nepal/ui';
+import { CONTACT_EMAIL,gmailComposeUrl, mailtoUrl } from '../../lib/contact';
+import { ExternalLink } from 'lucide-react';
+
 
 
 /* Put your images in /public/images and update these paths. Missing files show a placeholder. */
@@ -24,6 +27,13 @@ const IMAGES = {
   heroBottom: '/images/optimized/hero-laptop.webp',
   pains: '/images/optimized/building-alone.webp',
 };
+
+const CONTACT_TOPICS = [
+  { icon: Users, label: 'Connect' },
+  { icon: Rocket, label: 'Share a project' },
+  { icon: MessageSquare, label: 'Feedback' },
+  { icon: Lightbulb, label: 'Suggestions' },
+];
 
 
 const PAINS = [
@@ -56,7 +66,7 @@ export default function SplashPage() {
 
   return (
     <div className="min-h-screen bg-background">
-      <SEO title="Open Source Nepal" description="A community where Nepal's builders turn ideas into meaningful projects together." url="/" />
+      <SEO title="Open Source Nepal" description="A community where Nepal's builders turn ideas into meaningful projects together." url="/welcome" />
       <Navbar />
 
       {/* HERO */}
@@ -106,7 +116,7 @@ export default function SplashPage() {
               </form>
               <p className="mt-4 text-sm text-text-muted">
                 New here?{' '}
-                <Link to="/register" className="group inline-flex items-center gap-1 font-medium text-primary hover:underline">
+                <Link to="/" className="group inline-flex items-center gap-1 font-medium text-primary hover:underline">
                   Join the community <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden />
                 </Link>
               </p>
@@ -372,6 +382,70 @@ export default function SplashPage() {
                   </li>
                 ))}
               </ul>
+            </div>
+          </div>
+        </Reveal>
+      </section>
+      {/* Share / Contact */}
+      <section className="px-6 pb-24">
+        <Reveal>
+          <div className="relative mx-auto max-w-6xl overflow-hidden rounded-3xl border border-border bg-surface shadow-sm">
+            {/* soft brand glow */}
+            <div aria-hidden className="pointer-events-none absolute -right-24 -top-24 size-72 rounded-full bg-primary/10 blur-3xl" />
+            <div aria-hidden className="pointer-events-none absolute -bottom-28 -left-20 size-64 rounded-full bg-primary/5 blur-3xl" />
+
+            <div className="relative grid gap-8 p-8 sm:p-10 lg:grid-cols-[1.4fr_1fr] lg:items-center lg:gap-12">
+              {/* Left: message */}
+              <div>
+                <span className="grid size-11 place-items-center rounded-xl bg-primary/10 text-primary ring-1 ring-inset ring-primary/20">
+                  <Mail className="size-5" aria-hidden />
+                </span>
+
+                <h3 className="mt-5 text-2xl font-bold tracking-tight sm:text-3xl">
+                  Let's connect, share a project, or send feedback
+                </h3>
+                <p className="mt-3 max-w-xl text-sm leading-relaxed text-text-muted sm:text-base">
+                  Want to collaborate or show what you're building? Feedback and suggestions are always welcome.
+                  Your email opens pre-filled, so just edit it and hit send.
+                </p>
+
+                <ul className="mt-5 flex flex-wrap gap-2">
+                  {CONTACT_TOPICS.map(({ icon: Icon, label }) => (
+                    <li
+                      key={label}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface-raised px-3 py-1 text-xs font-medium text-text-muted"
+                    >
+                      <Icon className="size-3.5 text-primary" aria-hidden />
+                      {label}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              {/* Right: actions */}
+              <div className="rounded-2xl border border-border bg-surface-raised/60 p-5 sm:p-6">
+                <p className="text-xs font-semibold uppercase tracking-wider text-text-muted">Write to me</p>
+                <p className="mt-1 break-all text-sm font-medium">{CONTACT_EMAIL}</p>
+
+                <div className="mt-5 flex flex-col gap-2.5">
+                  <a
+                    href={gmailComposeUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-primary px-5 text-sm font-medium text-white shadow-sm transition hover:opacity-90 hover:shadow-md"
+                  >
+                    Open in Gmail
+                    <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
+                  </a>
+                  <a
+                    href={mailtoUrl}
+                    className="inline-flex h-11 items-center justify-center gap-2 rounded-lg border border-border bg-surface px-5 text-sm font-medium transition hover:bg-surface-raised"
+                  >
+                    Use another mail app
+                    <ExternalLink className="size-3.5 text-text-muted" aria-hidden />
+                  </a>
+                </div>
+              </div>
             </div>
           </div>
         </Reveal>

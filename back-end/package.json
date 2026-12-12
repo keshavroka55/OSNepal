@@ -14,7 +14,14 @@
     "seed:spaces": "node src/scripts/seedSpaces.js",
     "create-admin": "node src/scripts/createFirstAdmin.js",
     "seed:badges": "node src/scripts/seedBadges.js",
-    "seed:demo": "node src/scripts/seedDemo.js"
+    "seed:demo": "node src/scripts/seedDemo.js",
+    
+    "seed:check": "node seed/index.js check",
+    "seed:bootstrap": "node seed/index.js bootstrap",
+    "seed:daily": "node seed/index.js daily",
+    "seed:engage": "node seed/index.js engage",
+    "seed:post": "node seed/index.js post",
+    "seed:status": "node seed/index.js status"
   },
   "keywords": [],
   "author": "",

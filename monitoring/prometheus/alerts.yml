@@ -78,3 +78,12 @@ groups:
           severity: warning
         annotations:
           summary: "Failed email jobs in email_jobs.dead"
+      
+      # Always firing on purpose. It is the heartbeat sent to Healthchecks.io.
+      # If these pings stop, the monitoring system (or the VPS) is down.
+      - alert: Watchdog
+        expr: vector(1)
+        labels:
+          severity: none
+        annotations:
+          summary: "Heartbeat: Prometheus and Alertmanager are alive"

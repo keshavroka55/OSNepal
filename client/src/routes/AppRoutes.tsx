@@ -87,6 +87,9 @@ export default function AppRoutes() {
       <Routes>
         {/* Public */}
         <Route path="/" element={<Launchpad />} />
+
+        {/* test */}
+
         <Route path="/welcome" element={<SplashPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />

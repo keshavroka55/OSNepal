@@ -18,6 +18,7 @@ services:
       - "--storage.tsdb.path=/prometheus"
       - "--storage.tsdb.retention.time=7d"
       - "--storage.tsdb.retention.size=2GB"
+      - "--web.external-url=http://localhost:9090"
     ports: ["127.0.0.1:9090:9090"]
     volumes:
       - ./prometheus:/etc/prometheus:ro
@@ -33,7 +34,11 @@ services:
       - "--config.file=/etc/alertmanager/alertmanager.yml"
       - "--storage.path=/alertmanager"
       - "--cluster.listen-address="
+      - "--web.external-url=http://localhost:9093"
     ports: ["127.0.0.1:9093:9093"]
+
+    dns: [1.1.1.1, 8.8.8.8]
+
     volumes:
       - ./alertmanager:/etc/alertmanager:ro
       - alertmanager-data:/alertmanager
@@ -50,7 +55,7 @@ services:
       GF_USERS_ALLOW_SIGN_UP: "false"
       GF_ANALYTICS_REPORTING_ENABLED: "false"
       GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
-    ports: ["127.0.0.1:3000:3000"]
+    ports: ["127.0.0.1:${GRAFANA_PORT:-3000}:3000"] # graphna port 3000 to 3003 for now
     volumes:
       - ./grafana/provisioning:/etc/grafana/provisioning:ro
       - ./grafana/dashboards:/var/lib/grafana-dashboards:ro

@@ -1,10 +1,40 @@
 # By default alerts are only shown in the Alertmanager UI .
 route:
   receiver: email
-  group_by: [alertname]
+  group_by: [alertname, severity]
   group_wait: 30s
   group_interval: 5m
+    # Warnings are reminders, so repeat them less often.
   repeat_interval: 4h
+  routes: 
+      # Heartbeat: sent to Healthchecks.io every minute, never emailed.
+    - matchers:
+        - alertname="Watchdog"
+      receiver: healthchecks
+      group_wait: 0s
+      group_interval: 1m
+      repeat_interval: 1m
+      # Critical alerts (service down) are sent sooner and repeated hourly.
+    - matchers:
+      - severity="critical"
+      group_wait: 10s
+      repeat_interval: 1h
+
+# While the cause is firing, hold back the symptom it creates.
+inhibit_rules:
+  # API down -> "API slow" is just noise.
+  - source_matchers:
+      - alertname="ApiDown"
+    target_matchers:
+      - alertname="ApiSlow"
+    equal: [instance]
+
+  # Worker not consuming -> the queue backlog is a symptom, not a new problem.
+  - source_matchers:
+      - alertname="EmailQueueNoConsumer"
+    target_matchers:
+      - alertname="EmailQueueBacklog"
+    equal: [queue]
 
 receivers:
   - name: email
@@ -16,3 +46,8 @@ receivers:
         auth_password_file: /etc/alertmanager/secrets/smtp_password
         require_tls: true
         send_resolved: true
+  - name: healthchecks
+    webhook_configs:
+      # The ping URL is read from a secret file, never written in this file.
+      - url_file: /etc/alertmanager/secrets/healthchecks_url
+        send_resolved: false

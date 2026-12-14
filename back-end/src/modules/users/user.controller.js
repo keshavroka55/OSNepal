@@ -1,6 +1,7 @@
 import prisma from "../../prisma.js";
 import * as UserService from "./user.service.js";
 import { listDiscoverableUsers } from "./user.service.js";
+import { generateToken } from "../../utils/generateToken.js";
 
 
 // Get my profile
@@ -140,7 +141,12 @@ export async function CompleteOnboarding(req, res, next) {
       const { default: jwt } = await import("jsonwebtoken");
       const { config } = await import("../../config/config.js");
       const isProduction = config.NODE_ENV === "production";
-      const token = jwt.sign({ id: req.user.id, role: body.role }, config.JWT_SECRET, { expiresIn: config.JWT_EXPIRATION });
+
+      const token = generateToken({
+        id: req.user.id,
+        role: body.role,
+      });
+      // const token = jwt.sign({ id: req.user.id, role: body.role }, config.JWT_SECRET, { expiresIn: config.JWT_EXPIRATION });
       res.cookie("token", token, { httpOnly: true, sameSite: isProduction ? "none" : "lax", secure: isProduction, path: "/", maxAge: 30 * 24 * 60 * 60 * 1000 });
     }
     const { evaluateBadges } = await import("../badges/badge.service.js");

@@ -15,7 +15,6 @@
     "create-admin": "node src/scripts/createFirstAdmin.js",
     "seed:badges": "node src/scripts/seedBadges.js",
     "seed:demo": "node src/scripts/seedDemo.js",
-    
     "seed:check": "node seed/index.js check",
     "seed:bootstrap": "node seed/index.js bootstrap",
     "seed:daily": "node seed/index.js daily",
@@ -47,6 +46,7 @@
     "passport": "^0.7.0",
     "passport-google-oauth20": "^2.0.0",
     "pg": "^8.18.0",
+    "pino": "^10.4.0",
     "prisma": "^7.4.0",
     "sharp": "^0.34.5",
     "socket.io": "^4.8.3",

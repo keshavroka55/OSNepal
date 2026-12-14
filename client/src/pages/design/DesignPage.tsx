@@ -28,7 +28,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 // Dev-only: visual check of every core component in the active theme.
 // Not routed in production builds.
 export default function DesignPage() {
-  const { theme, resolvedTheme, setTheme } = useTheme();
+  const { theme,  setTheme } = useTheme();
   const [vote, setVote] = useState({ score: 42, viewerVote: 0 as -1 | 0 | 1 });
 
   return (
@@ -36,10 +36,10 @@ export default function DesignPage() {
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold">Design system</h1>
-          <p className="text-sm text-text-muted">Preference: {theme}. Showing: {resolvedTheme}.</p>
+          <p className="text-sm text-text-muted">Preference: {theme}. Showing: {theme}.</p>
         </div>
         <div className="flex items-center gap-2">
-          {(['light', 'dark', 'system'] as const).map((t) => (
+          {(['light', 'dark'] as const).map((t) => (
             <Button key={t} size="sm" variant={theme === t ? 'default' : 'outline'} onClick={() => setTheme(t)}>{t}</Button>
           ))}
           <ThemeToggle />

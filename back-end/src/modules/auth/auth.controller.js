@@ -1,11 +1,12 @@
 import prisma from "../../prisma.js";
 import { registerUser, loginUser } from "./authService.js";
-import jwt from "jsonwebtoken";
+// import jwt from "jsonwebtoken";
 import { config } from "../../config/config.js";
 import {
   requestPasswordReset,
   resetPassword
 } from "./authService.js";
+import { generateToken } from "../../utils/generateToken.js";
 
 
 const isProduction = config.NODE_ENV === "production";
@@ -179,11 +180,16 @@ export const googleCallback = async (req, res) => {
     const user = req.user;
 
     // Generate JWT token (same as regular login)
-    const token = jwt.sign(
-      { id: user.id, role: user.role },
-      config.JWT_SECRET,
-      { expiresIn: config.JWT_EXPIRATION }
-    );
+    // const token = jwt.sign(
+    //   { id: user.id, role: user.role },
+    //   config.JWT_SECRET,
+    //   { expiresIn: config.JWT_EXPIRATION }
+    // );
+
+    const token = generateToken({
+      id: user.id,
+      role: user.role,
+    });
 
 
 

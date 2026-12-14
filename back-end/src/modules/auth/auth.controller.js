@@ -70,7 +70,6 @@ export const login = async (req, res, next) => {
       return res.status(400).json({ message: "Email and password required" });
     }
 
-    console.info(`Login attempt for: ${email}`);
     // Guard against upstream hangs (DB/Prisma) by timing out login attempt
     const TIMEOUT_MS = 8000;
     let user, token;
@@ -80,9 +79,13 @@ export const login = async (req, res, next) => {
         new Promise((_, reject) => setTimeout(() => reject(new Error('login_timeout')), TIMEOUT_MS)),
       ]));
     } catch (err) {
-      console.error('Login processing error/timeout:', err && err.message ? err.message : err);
       if (err.message === 'login_timeout') {
+        req.log.error({ event: "login_timeout" }, "login timed out");
         return res.status(504).json({ message: 'Login request timed out' });
+      }
+      // 401 means wrong credentials: a warning, not a server error.
+      if (err.status === 401) {
+        req.log.warn({ event: "login_failed" }, "login failed");
       }
       return next(err);
     }

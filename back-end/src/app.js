@@ -9,6 +9,7 @@ import { config } from "./config/config.js";
 import { apiLimiter } from "./middleware/rateLimit.js";
 import { originCheck } from "./middleware/originCheck.js";
 import { errorHandler } from "./middleware/errorHandler.js";
+import { requestLogger } from "./middleware/requestLogger.js";
 import { connectRabbitMQ } from "./config/rabbitmq.js";
 
 import authRoutes from "./modules/auth/auth.routes.js";
@@ -44,6 +45,9 @@ const app = express();
 
 // Required behind Nginx so rate limiting and req.protocol see the real client.
 app.set("trust proxy", 1);
+// Give each request an ID and log it when it finishes.
+app.use(requestLogger);
+
 
 // Uploaded images are loaded by the SPA from another origin, so allow
 // cross-origin embedding of resources while keeping the other helmet defaults.

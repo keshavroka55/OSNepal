@@ -10,6 +10,7 @@ import {
 
 import { sendNotificationEmail } from "./src/services/email/notificationEmail.js";
 import { sendWelcomeEmail } from "./src/services/email/welcomeEmail.js";
+import { logger } from "./src/config/logger.js";
 
 
 // Which function sends which email, chosen by the job's event label
@@ -20,23 +21,18 @@ const handlers = {
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 
-console.log("EMAIL_HOST:", process.env.EMAIL_HOST);
-console.log("EMAIL_PORT:", process.env.EMAIL_PORT);
-console.log("EMAIL_SECURE:", process.env.EMAIL_SECURE);
-
-
 const handleFailure = async (channel, message, error) => {
     const headers = message.properties.headers ?? {};
     const attemptsDone = (headers["x-retries"] ?? 0) + 1;
 
     if (attemptsDone >= MAX_ATTEMPTS) {
-        console.error(`Giving up after ${attemptsDone} attempts. Moving to "${DEAD_QUEUE_NAME}".`);
+        logger.error({ errName: error?.name, errCode: error?.code, event: "email_job_failed", attemptsDone }, "email job failed; moving to dead queue");
         channel.sendToQueue(DEAD_QUEUE_NAME, message.content, {
             persistent: true,
             headers: { ...headers, "x-retries": attemptsDone, "x-last-error": String(error.message) },
         });
     } else {
-        console.warn(`Attempt ${attemptsDone} failed (${error.message}). Retrying...`);
+        logger.warn({ errName: error?.name, errCode: error?.code, event: "email_job_retry", attemptsDone }, "email job failed; retrying");
         await sleep(RETRY_DELAY_MS * attemptsDone);
         channel.sendToQueue(QUEUE_NAME, message.content, {
             persistent: true,
@@ -52,12 +48,12 @@ const handleMessage = (channel) => async (message) => {
 
     try {
         const event = JSON.parse(message.content.toString());
-        console.log("[worker] received:", event.event);
+        logger.debug({ event: "email_job_received", emailJob: event.event }, "email job received");
 
         // Pick the right sender for this job
         const handler = handlers[event.event];
         if (!handler) {
-            console.warn("Unknown email job, dropping:", event.event);
+            logger.warn({ event: "email_job_unknown", emailJob: event.event }, "unknown email job; dropping");
             channel.ack(message); // ack it, otherwise it would come back forever
             return;
         }
@@ -65,7 +61,7 @@ const handleMessage = (channel) => async (message) => {
         await handler(event.data);   // welcome OR notification email
 
         channel.ack(message);        // only acknowledge once the email was really sent
-        console.log(`[worker] ${event.event} email sent`);
+        logger.info({ event: "email_sent", emailJob: event.event }, "email sent");
     } catch (error) {
         await handleFailure(channel, message, error); // same retry logic as before
     }
@@ -83,19 +79,19 @@ const startWorker = async () => {
         channel.prefetch(5);
 
         // If RabbitMQ goes away, start again instead of staying dead.
-        connection.on("error", (err) => console.error("RabbitMQ connection error:", err.message));
+        connection.on("error", (err) => {
+            logger.error({ errName: err?.name, errCode: err?.code, event: "rabbitmq_connection_error" }, "RabbitMQ connection error");
+        });
         connection.on("close", () => {
-            console.warn("Connection closed. Reconnecting...");
+            logger.warn({ event: "rabbitmq_connection_closed" }, "RabbitMQ connection closed; reconnecting");
             setTimeout(startWorker, RECONNECT_BASE_MS);
         });
 
         const { consumerTag } = await channel.consume(QUEUE_NAME, handleMessage(channel));
-        console.log("[worker] consuming", QUEUE_NAME, "as", consumerTag, "on", process.env.RABBITMQ_URL?.replace(/\/\/.*@/, "//***@"));
-
-        console.log("RabbitMQ worker connected");
-        console.log(`Waiting for messages from "${QUEUE_NAME}"`);
+        logger.info({ event: "rabbitmq_consumer_started", queue: QUEUE_NAME, consumerTag }, "RabbitMQ consumer started");
+        logger.info({ event: "rabbitmq_worker_started", queue: QUEUE_NAME }, "RabbitMQ worker connected");
     } catch (error) {
-        console.error("RabbitMQ worker failed to start:", error.message);
+        logger.error({ errName: error?.name, errCode: error?.code, event: "rabbitmq_worker_start_failed" }, "RabbitMQ worker failed to start");
         connection?.close().catch(() => { });
         setTimeout(startWorker, RECONNECT_BASE_MS);
     }

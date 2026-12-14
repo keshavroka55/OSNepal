@@ -52,7 +52,6 @@ export const register = async (req, res, next) => {
       },
     });
   } catch (err) {
-    console.error("Register error:", err);
     return next(err);
   }
 };
@@ -106,7 +105,6 @@ export const login = async (req, res, next) => {
       },
     });
   } catch (err) {
-    console.error("Login error:", err);
     return next(err);
   }
 };
@@ -172,7 +170,6 @@ export const registerAdmin = async (req, res, next) => {
       },
     });
   } catch (err) {
-    console.error("Admin registration error:", err);
     return next(err);
   }
 };
@@ -209,7 +206,7 @@ export const googleCallback = async (req, res) => {
 
     return res.redirect(redirectUrl);
   } catch (error) {
-    console.error("Google callback error:", error);
+    req.log.error({ err: error, event: "google_callback_failed" }, "Google callback failed");
     res.redirect(`${config.CLIENT_URL}/login?error=auth_failed`);
   }
 };
@@ -223,13 +220,12 @@ export const forgotPassword = async (req, res, next) => {
 
     // Send email async without waiting (non-blocking)
     requestPasswordReset(email).catch((err) => {
-      console.error("Email send failed:", err);
+      req.log.error({ errName: err.name, errCode: err.code, event: "reset_email_failed" }, "reset email failed");
     });
 
     // Return success immediately
     res.json({ message: "If email exists, reset link has been sent" });
   } catch (error) {
-    console.error("Forgot password error:", error);
     return next(error);
   }
 };
@@ -249,7 +245,6 @@ export const resetPasswordController = async (req, res, next) => {
     const result = await resetPassword(token, password);
     res.json(result);
   } catch (error) {
-    console.error("Reset password error:", error);
     return next(error);
   }
 };

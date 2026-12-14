@@ -1,5 +1,6 @@
 import { transporter, EMAIL_APP_NAME, EMAIL_CLIENT_URL, EMAIL_FROM } from "./transporter.js";
 import { welcomeEmailHtml, welcomeEmailText } from "../../templates/emails/welcome.template.js";
+import { logger } from "../../config/logger.js";
 
 export const sendWelcomeEmail = async ({ email, name }) => {
     const data = { name, ctaUrl: `${EMAIL_CLIENT_URL}/` }; 
@@ -12,6 +13,6 @@ export const sendWelcomeEmail = async ({ email, name }) => {
         text: welcomeEmailText(data),
     });
 
-    console.log("📧 Welcome email sent:", info.messageId);
+    logger.info({ event: "welcome_email_sent" }, "welcome email sent");
     return info;
 };

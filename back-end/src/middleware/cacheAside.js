@@ -1,4 +1,5 @@
 import redis from '../lib/redis.js';
+import { logger } from '../config/logger.js';
 // import { config, FEED_TTL, PROJECT_TTL, COMMENT_TTL } from '../config/config.js';
 
 /**
@@ -16,7 +17,7 @@ const redisGetWithTimeout = async (key, ms = 1500) => {
     ]);
     return result;
   } catch (err) {
-    console.warn('Redis GET failed:', err && err.message ? err.message : err);
+    logger.warn({ errName: err?.name, errCode: err?.code, event: "cache_get_failed", key }, "Redis cache GET failed");
     return null;
   }
 };
@@ -29,7 +30,7 @@ const redisSetWithTimeout = async (key, value, ttl, ms = 1500) => {
       new Promise((resolve) => setTimeout(() => resolve(null), ms)),
     ]);
   } catch (err) {
-    console.warn('Redis SET failed:', err && err.message ? err.message : err);
+    logger.warn({ errName: err?.name, errCode: err?.code, event: "cache_set_failed", key }, "Redis cache SET failed");
   }
 };
 
@@ -41,7 +42,7 @@ const redisScanWithTimeout = async (cursor, pattern, count = 100, ms = 1500) => 
     ]);
     return result;
   } catch (err) {
-    console.warn('Redis SCAN failed:', err && err.message ? err.message : err);
+    logger.warn({ errName: err?.name, errCode: err?.code, event: "cache_scan_failed", pattern }, "Redis cache SCAN failed");
     return null;
   }
 };
@@ -54,17 +55,17 @@ const redisDelWithTimeout = async (keys, ms = 1500) => {
       new Promise((resolve) => setTimeout(() => resolve(null), ms)),
     ]);
   } catch (err) {
-    console.warn('Redis DEL failed:', err && err.message ? err.message : err);
+    logger.warn({ errName: err?.name, errCode: err?.code, event: "cache_delete_failed" }, "Redis cache DEL failed");
   }
 };
 
 export const getOrSetCache = async (key, fetcher, ttl) => {
   const cached = await redisGetWithTimeout(key);
   if (cached) {
-    console.info(`cache HIT: ${key}`);
+    logger.debug({ event: "cache_hit", key }, "cache hit");
     return JSON.parse(cached);
   }
-  console.info(`cache MISS: ${key}`);
+  logger.debug({ event: "cache_miss", key }, "cache miss");
   const data = await fetcher();
   // Store only if data is not null/undefined
   if (data !== undefined && data !== null) {
@@ -95,12 +96,12 @@ const deleteKeysWithPattern = async (pattern) => {
 
       loops += 1;
       if (loops > 10000) {
-        console.warn(`Redis SCAN loop limit reached for pattern: ${pattern}`);
+        logger.warn({ event: "cache_scan_loop_limit", pattern }, "Redis cache scan loop limit reached");
         break;
       }
     } while (cursor !== '0');
   } catch (err) {
-    console.warn('Cache pattern invalidation failed:', err && err.message ? err.message : err);
+    logger.warn({ errName: err?.name, errCode: err?.code, event: "cache_pattern_invalidation_failed", pattern }, "Cache pattern invalidation failed");
   }
 };
 
@@ -121,7 +122,7 @@ export const invalidateStartupCaches = async ({ id, slug } = {}) => {
       deleteKeysWithPattern('project:*'),
     ]);
   } catch (err) {
-    console.warn('Startup cache invalidation failed:', err && err.message ? err.message : err);
+    logger.warn({ errName: err?.name, errCode: err?.code, event: "startup_cache_invalidation_failed" }, "Startup cache invalidation failed");
   }
 };
 

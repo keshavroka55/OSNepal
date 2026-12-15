@@ -1,4 +1,5 @@
 import { getRabbitChannel, QUEUE_NAME } from "../config/rabbitmq.js";
+import { logger } from "../config/logger.js";
 
 // One publisher for every email job. `event` tells the worker which email to send.
 export const publishEmailJob = (event, data) => {
@@ -8,7 +9,7 @@ export const publishEmailJob = (event, data) => {
         return true;
     } catch (error) {
         // A dead email queue must never break the user's action
-        console.error(`Could not queue "${event}" email:`, error.message);
+        logger.error({ errName: error?.name, errCode: error?.code, event: "email_job_queue_failed", emailJob: event }, "could not queue email job");
         return false;
     }
 };

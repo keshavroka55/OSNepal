@@ -12,8 +12,7 @@ import { logger } from "../../config/logger.js";
 
 export const registerUser = async ({ name, email, password, role }) => {
   const existing = await prisma.user.findUnique({ where: { email } });
-  if (existing) throw new Error("Email already registered");
-
+  if (existing) throw new AppError("Email already registered", 409);
   if (!name || !email || !password) {
     throw new Error("All fields are required");
   }
@@ -33,11 +32,8 @@ export const registerUser = async ({ name, email, password, role }) => {
 
   // welcome email event triggered. 
   console.log("[register] user created, publishing event for:", user.email);
-  const published = publishUserRegisteredEvent(user);
-  console.log("[register] publish result:", published);
-
-  console.log("Registration is successful!");
-  console.log("Registered User:", { id: user.id, name: user.name, email: user.email, role: user.role })
+  publishUserRegisteredEvent(user);
+  logger.info({ userId: user.id, event: "user_registered" }, "user registered");
 
   return user;
 };
@@ -51,15 +47,14 @@ export const loginUser = async ({ email, password }) => {
     prisma.user.findUnique({ where: { email } }),
     new Promise((_, reject) => setTimeout(() => reject(new Error('prisma_find_timeout')), FIND_TIMEOUT)),
   ]);
-  console.info('authService.loginUser: prisma.findUnique returned');
   if (!user) throw new AppError("Invalid credentials", 401);
   // Check if user signed up with Google
   if (!user.password) {
-    throw new Error("Please sign in with Google");
+    throw new Error("Please sign in with Google", 401);
   }
 
   const isMatch = await bcrypt.compare(password, user.password);
-  if (!isMatch) throw new Error("Invalid credentials");
+  if (!isMatch) throw new Error("Invalid credentials", 401);
 
   // generate JWT
   const token = generateToken({
@@ -103,7 +98,7 @@ export const resetPassword = async (token, newPassword) => {
     },
   });
 
-  if (!user) throw new Error("Invalid or expired reset token");
+  if (!user) throw new AppError("Invalid or expired reset token", 400);
 
   const salt = await bcrypt.genSalt(10);
   const hashed = await bcrypt.hash(newPassword, salt);

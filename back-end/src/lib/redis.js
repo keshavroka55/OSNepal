@@ -1,4 +1,5 @@
 import Redis from 'ioredis';
+import { logger } from '../config/logger.js';
 
 const redisUrl = process.env.REDIS_URL || 'redis://127.0.0.1:6379';
 
@@ -23,15 +24,15 @@ const redisOptions = {
 const redis = new Redis(redisUrl, redisOptions);
 
 redis.on('error', (err) => {
-  console.error('🔴 Redis error:', err);
+  logger.error({ errName: err?.name, errCode: err?.code, event: "redis_error" }, "Redis error");
 });
 
 redis.on('connect', () => {
-  console.info('🟢 Connected to Redis');
+  logger.info({ event: "redis_connected" }, "Redis connected");
 });
 
 redis.on('ready', () => {
-  console.info('✅ Redis ready');
+  logger.info({ event: "redis_ready" }, "Redis ready");
 });
 
 export default redis;

@@ -8,6 +8,7 @@ import { markMessagesSeen, createMessage, findOrCreateConversation } from "./src
 import { canUsersMessage } from "./src/modules/connections/connection.service.js";
 import { setIO, userRoom, postRoom } from "./src/lib/realtime.js";
 import { refreshHotScores } from "./src/modules/posts/post.service.js";
+import { logger } from "./src/config/logger.js";
 
 
 
@@ -39,7 +40,7 @@ io.use((socket, next) => {
     const cookies = parseCookies(socket.handshake.headers.cookie);
 
     if (!cookies.token) {
-      console.error("Socket Auth: Token not found");
+      logger.warn({ event: "socket_auth_failed", reason: "token_not_found" }, "socket authentication failed");
       return next(new Error("No token"));
     }
 
@@ -49,23 +50,20 @@ io.use((socket, next) => {
     socket.userId = decoded.id || decoded.userId;
 
     if (!socket.userId) {
-      console.error("Socket Auth: Invalid JWT payload");
+      logger.warn({ event: "socket_auth_failed", reason: "invalid_payload" }, "socket authentication failed");
       return next(new Error("Invalid token payload"));
     }
 
     next();
   } catch (err) {
-    console.error("Socket Auth Error:", err.name, err.message);
+    logger.warn({ event: "socket_auth_failed", errName: err?.name, errCode: err?.code }, "socket authentication failed");
     next(new Error("Authentication failed"));
   }
 });
 
 
 io.engine.on("connection_error", (err) => {
-  console.error("Socket.IO connection error:", {
-    code: err.code,
-    message: err.message,
-  });
+  logger.warn({ event: "socket_auth_failed", errCode: err?.code }, "socket connection error");
 });
 
 const onlineUsers = new Map(); // userId -> socketId
@@ -118,7 +116,7 @@ io.on('connection', (socket) => {
       }
       socket.emit('messageSent', savedMessage);
     } catch (err) {
-      console.error("sendMessage error:", err.message);
+      logger.error({ err, event: "send_message_failed", userId: socket.userId }, "send message failed");
       socket.emit('messageError', { reason: "Failed to send message" })
     }
   });
@@ -149,7 +147,7 @@ io.on('connection', (socket) => {
       }
 
     } catch (err) {
-      console.error('markSeen error:', err.message);
+      logger.error({ err, event: "mark_seen_failed", userId: socket.userId }, "mark seen failed");
     }
   });
 
@@ -165,9 +163,11 @@ io.on('connection', (socket) => {
 // Hot scores decay with time, so refresh recent posts every 10 minutes.
 const HOT_REFRESH_MS = 10 * 60 * 1000;
 setInterval(() => {
-  refreshHotScores().catch((err) => console.error('Hot score refresh failed:', err.message));
+  refreshHotScores().catch((err) => {
+    logger.error({ err, event: "hot_score_refresh_failed" }, "hot score refresh failed");
+  });
 }, HOT_REFRESH_MS).unref();
 
 server.listen(config.PORT, () => {
-  console.info(`Server running on port ${config.PORT}`);
+  logger.info({ event: "server_started", port: config.PORT }, "server started");
 });

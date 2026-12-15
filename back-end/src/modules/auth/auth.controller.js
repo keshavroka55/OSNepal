@@ -52,7 +52,6 @@ export const register = async (req, res, next) => {
       },
     });
   } catch (err) {
-    console.error("Register error:", err);
     return next(err);
   }
 };
@@ -70,7 +69,6 @@ export const login = async (req, res, next) => {
       return res.status(400).json({ message: "Email and password required" });
     }
 
-    console.info(`Login attempt for: ${email}`);
     // Guard against upstream hangs (DB/Prisma) by timing out login attempt
     const TIMEOUT_MS = 8000;
     let user, token;
@@ -80,9 +78,13 @@ export const login = async (req, res, next) => {
         new Promise((_, reject) => setTimeout(() => reject(new Error('login_timeout')), TIMEOUT_MS)),
       ]));
     } catch (err) {
-      console.error('Login processing error/timeout:', err && err.message ? err.message : err);
       if (err.message === 'login_timeout') {
+        req.log.error({ event: "login_timeout" }, "login timed out");
         return res.status(504).json({ message: 'Login request timed out' });
+      }
+      // 401 means wrong credentials: a warning, not a server error.
+      if (err.status === 401) {
+        req.log.warn({ event: "login_failed" }, "login failed");
       }
       return next(err);
     }
@@ -103,7 +105,6 @@ export const login = async (req, res, next) => {
       },
     });
   } catch (err) {
-    console.error("Login error:", err);
     return next(err);
   }
 };
@@ -169,7 +170,6 @@ export const registerAdmin = async (req, res, next) => {
       },
     });
   } catch (err) {
-    console.error("Admin registration error:", err);
     return next(err);
   }
 };
@@ -206,7 +206,7 @@ export const googleCallback = async (req, res) => {
 
     return res.redirect(redirectUrl);
   } catch (error) {
-    console.error("Google callback error:", error);
+    req.log.error({ err: error, event: "google_callback_failed" }, "Google callback failed");
     res.redirect(`${config.CLIENT_URL}/login?error=auth_failed`);
   }
 };
@@ -220,13 +220,12 @@ export const forgotPassword = async (req, res, next) => {
 
     // Send email async without waiting (non-blocking)
     requestPasswordReset(email).catch((err) => {
-      console.error("Email send failed:", err);
+      req.log.error({ errName: err.name, errCode: err.code, event: "reset_email_failed" }, "reset email failed");
     });
 
     // Return success immediately
     res.json({ message: "If email exists, reset link has been sent" });
   } catch (error) {
-    console.error("Forgot password error:", error);
     return next(error);
   }
 };
@@ -246,7 +245,6 @@ export const resetPasswordController = async (req, res, next) => {
     const result = await resetPassword(token, password);
     res.json(result);
   } catch (error) {
-    console.error("Reset password error:", error);
     return next(error);
   }
 };

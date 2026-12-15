@@ -1,4 +1,5 @@
 import amqp from "amqplib";
+import { logger } from "./logger.js";
 
 // ─── Queue names and retry rules (shared by the API and the worker) ──────────
 export const QUEUE_NAME = "email_jobs";            // every email job goes here
@@ -22,7 +23,7 @@ const scheduleReconnect = () => {
 
     const delay = nextReconnectDelay();
     reconnectAttempts += 1;
-    console.warn(`RabbitMQ: trying again in ${delay / 1000}s`);
+    logger.warn({ event: "rabbitmq_reconnect_scheduled", delayMs: delay }, "RabbitMQ reconnect scheduled");
 
     reconnectTimer = setTimeout(() => {
         reconnectTimer = null;
@@ -36,7 +37,7 @@ const scheduleReconnect = () => {
  */
 export const connectRabbitMQ = async () => {
     try {
-        console.log("[rabbit-api] connecting to:", process.env.RABBITMQ_URL?.replace(/\/\/.*@/, "//***@"));
+        logger.info({ event: "rabbitmq_connecting" }, "connecting to RabbitMQ");
         connection = await amqp.connect(process.env.RABBITMQ_URL);
         channel = await connection.createChannel();
 
@@ -45,19 +46,23 @@ export const connectRabbitMQ = async () => {
 
         // If the broker stops or the network drops, forget the old channel
         // (so publishing fails cleanly) and start reconnecting.
-        connection.on("error", (err) => console.error("RabbitMQ connection error:", err.message));
+        connection.on("error", (err) => {
+            logger.error({ errName: err?.name, errCode: err?.code, event: "rabbitmq_connection_error" }, "RabbitMQ connection error");
+        });
         connection.on("close", () => {
-            console.warn("RabbitMQ connection closed");
+            logger.warn({ event: "rabbitmq_connection_closed" }, "RabbitMQ connection closed");
             connection = null;
             channel = null;
             scheduleReconnect();
         });
-        channel.on("error", (err) => console.error("RabbitMQ channel error:", err.message));
+        channel.on("error", (err) => {
+            logger.error({ errName: err?.name, errCode: err?.code, event: "rabbitmq_channel_error" }, "RabbitMQ channel error");
+        });
 
         reconnectAttempts = 0;
-        console.log("RabbitMQ connected");
+        logger.info({ event: "rabbitmq_connected" }, "RabbitMQ connected");
     } catch (error) {
-        console.error("RabbitMQ connection failed:", error.message);
+        logger.error({ errName: error?.name, errCode: error?.code, event: "rabbitmq_connection_failed" }, "RabbitMQ connection failed");
         connection?.close().catch(() => { }); // do not leave a half-open connection
         connection = null;
         channel = null;

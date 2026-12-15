@@ -15,7 +15,7 @@ export const errorHandler = (err, req, res, next) => {
 
   if (status >= 500) {
     // Log the message and route, not the request body or headers (may hold tokens).
-    console.error(`[error] ${req.method} ${req.path}:`, err.stack || err.message);
+    req.log.error({ err, userId: req.user?.id, event: "server_error" }, "server error");
   }
 
   // Only deliberate 4xx messages are safe to show; 5xx are generic in production.

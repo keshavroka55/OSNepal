@@ -40,7 +40,6 @@ export const registerUser = async ({ name, email, password, role }) => {
 
 
 export const loginUser = async ({ email, password }) => {
-  logger.info({ userId: user.id, event: "user_registered" });
   const FIND_TIMEOUT = 7000;
   // wrap prisma call to help diagnose slow DB connections
   const user = await Promise.race([

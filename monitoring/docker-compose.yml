@@ -124,7 +124,37 @@ services:
     mem_limit: 48m
     networks: [monitoring, app]
 
+  loki:
+    <<: *defaults
+    image: grafana/loki:3.7.11
+    container_name: monitoring-loki
+    command: ["-config.file=/etc/loki/config.yml"]
+    volumes:
+      - ./loki:/etc/loki:ro
+      - loki-data:/loki
+    mem_limit: 384m
+    networks: [monitoring]
+  alloy:
+    <<: *defaults
+    image: grafana/alloy:v1.21.3
+    container_name: monitoring-alloy
+    command:
+      - "run"
+      - "--server.http.listen-addr=0.0.0.0:12345"
+      - "--storage.path=/var/lib/alloy/data"
+      - "/etc/alloy/config.alloy"
+    ports: ["127.0.0.1:12345:12345"]
+    volumes:
+      - ./alloy:/etc/alloy:ro
+      - alloy-data:/var/lib/alloy/data
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    mem_limit: 128m
+    networks: [monitoring]
+    depends_on: [loki]
+
 volumes:
+  alloy-data:
+  loki-data:
   prometheus-data:
   alertmanager-data:
   grafana-data:

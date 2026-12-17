@@ -1,0 +1,19 @@
+groups:
+  - name: log-alerts
+    rules:
+      # Someone may be guessing passwords.
+      - alert: LoginFailedSpike
+        expr: sum(count_over_time({service="api", level="warn"} | json | event="login_failed" [5m])) > 10
+        labels:
+          severity: warning
+        annotations:
+          summary: "More than 10 failed logins in 5 minutes"
+
+      # The API or worker is producing many errors.
+      - alert: AppErrorLogs
+        expr: sum by (service) (count_over_time({service=~"api|worker", level="error"}[5m])) > 5
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Many error logs from {{ $labels.service }}"

@@ -20,3 +20,6 @@ dist/
 back-end/public/uploads/
 !.env.example
 !.env.production.example
+
+z.md
+test.yml

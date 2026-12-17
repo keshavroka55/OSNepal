@@ -1,0 +1,24 @@
+# Open Source Nepal
+
+Open Source Nepal is a platform for discovering,
+sharing, and contributing to open-source projects
+in Nepal.
+
+## Platform
+
+https://osnepal.keshavroka.com.np/
+
+## Projects
+
+https://osnepal.keshavroka.com.np/projects
+
+## Featured Project
+
+https://osnepal.keshavroka.com.np/projects/open-source-nepal
+
+## Purpose
+
+- Discover open-source projects.
+- Find developers and contributors.
+- Collaborate on software.
+- Share ideas and build products.

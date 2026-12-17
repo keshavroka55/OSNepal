@@ -33,5 +33,26 @@ compactor:
   retention_enabled: true # without this, old logs are never deleted
   delete_request_store: filesystem
 
+# Ruler: runs the alert rules and sends firing alerts to Alertmanager.
+ruler:
+  storage:
+    type: local
+    local:
+      # Mounted read-only from ./loki. The tenant folder "fake" lives inside it.
+      directory: /etc/loki/rules
+  # Scratch space the ruler writes to. /etc/loki is read-only,
+  # so this must be inside the writable loki-data volume (/loki).
+  rule_path: /loki/rule-scratch
+  # "alertmanager" is the service name in monitoring/docker-compose.yml.
+  alertmanager_url: http://alertmanager:9093
+  # Alertmanager v0.35 only speaks the v2 API.
+  enable_alertmanager_v2: true
+  ring:
+    kvstore:
+      store: inmemory
+  enable_api: true
+
 analytics:
   reporting_enabled: false
+
+

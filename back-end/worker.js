@@ -11,6 +11,7 @@ import {
 import { sendNotificationEmail } from "./src/services/email/notificationEmail.js";
 import { sendWelcomeEmail } from "./src/services/email/welcomeEmail.js";
 import { logger } from "./src/config/logger.js";
+import * as Sentry from "@sentry/node";
 
 
 // Which function sends which email, chosen by the job's event label
@@ -26,6 +27,14 @@ const handleFailure = async (channel, message, error) => {
     const attemptsDone = (headers["x-retries"] ?? 0) + 1;
 
     if (attemptsDone >= MAX_ATTEMPTS) {
+        // sencry implementation one
+        Sentry.withScope((scope) => {
+            scope.setTag("service", "worker");
+            scope.setTag("event", "email_job_failed");
+            scope.setExtra("attemptsDone", attemptsDone);
+            Sentry.captureException(error);
+        });
+
         logger.error({ errName: error?.name, errCode: error?.code, event: "email_job_failed", attemptsDone }, "email job failed; moving to dead queue");
         channel.sendToQueue(DEAD_QUEUE_NAME, message.content, {
             persistent: true,

@@ -98,6 +98,12 @@ app.use("/api/posts", postRoutes);
 app.use("/api/post-comments", postCommentRoutes);
 app.use("/api/reports", reportRoutes);
 
+
+// sensery one
+app.get("/debug-sentry", (req, res) => {
+  throw new Error("My first Sentry test error!");
+});
+
 app.use((req, res) => res.status(404).json({ message: "Not found" }));
 app.use(errorHandler);
 
